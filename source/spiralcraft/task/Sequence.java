@@ -42,6 +42,7 @@ public class Sequence<Tresult>
   
   protected Scenario<?,?>[] scenarios;
   protected Binding<Tresult> resultX;
+  protected boolean breakOnException;
 
   { importContext=false;
   }
@@ -76,6 +77,10 @@ public class Sequence<Tresult>
   public void setSequence(Scenario<?,?>[] scenarios)
   { this.scenarios=scenarios;
   }
+
+  public void setBreakOnException(boolean val)
+  { this.breakOnException=val;
+  }
   
   @Override
   protected Task task()
@@ -99,12 +104,14 @@ public class Sequence<Tresult>
             { return;
             }
             command=scenario.command();
-
             // A stop requested before the command was set was not passed on
             if (checkStop(Sequence.this))
             { return;
             }
             super.work();
+            if (command.getException()!=null && breakOnException)
+            { break;
+            }
           }
         }
         if (resultX!=null && !checkStop(Sequence.this))
