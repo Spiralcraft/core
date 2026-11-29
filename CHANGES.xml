@@ -9,8 +9,21 @@
     <authorId>miketoth
     </authorId>
     
-     
     <detail>
+      <scm:Change>
+        <revision>-dev192
+        </revision>
+
+        <notes>
+          <scm:Note>Option to break a sequence on exception
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft/task/Sequence.java
+        </path>
+        
+      </scm:Change>    
+    
       <scm:Change>
         <revision>-dev192
         </revision>
