@@ -13,11 +13,19 @@ import spiralcraft.task.Task;
  *   task that should have been skipped ran. Used with a StopRun, which it
  *   registers with when it is bound.
  * </p>
+ *
+ * <p>With a failure message, each run fails after it is counted: it throws
+ *   an IllegalStateException with the message, or with record set, records
+ *   an Exception with the message and returns, as a Task that handles its
+ *   own failure does.
+ * </p>
  */
 public class MarkScenario
   extends Scenario<Void,Void>
 {
   private String name;
+  private String failure;
+  private boolean record;
   private final AtomicInteger runs=new AtomicInteger();
   private final AtomicInteger created=new AtomicInteger();
 
@@ -27,6 +35,20 @@ public class MarkScenario
 
   public String getName()
   { return name;
+  }
+
+  /**
+   * Make each run fail with this message
+   */
+  public void setFailure(String failure)
+  { this.failure=failure;
+  }
+
+  /**
+   * Record the failure with addException() instead of throwing it
+   */
+  public void setRecord(boolean record)
+  { this.record=record;
   }
 
   public int getRuns()
@@ -59,7 +81,17 @@ public class MarkScenario
     {
       @Override
       protected void work()
-      { runs.incrementAndGet();
+      { 
+        runs.incrementAndGet();
+        if (failure!=null)
+        { 
+          if (record)
+          { addException(new Exception(failure));
+          }
+          else
+          { throw new IllegalStateException(failure);
+          }
+        }
       }
     };
   }

@@ -1,0 +1,19 @@
+<task:Sequence
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:st="class:/spiralcraft/task/test/"
+  >
+  <breakOnException>true
+  </breakOnException>
+  <resultX>"done"
+  </resultX>
+  <scenarios>
+    <st:MarkScenario>
+      <name>m1
+      </name>
+    </st:MarkScenario>
+    <st:MarkScenario>
+      <name>m3
+      </name>
+    </st:MarkScenario>
+  </scenarios>
+</task:Sequence>

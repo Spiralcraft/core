@@ -110,7 +110,9 @@ public class Sequence<Tresult>
             }
             super.work();
             if (command.getException()!=null && breakOnException)
-            { break;
+            { 
+              // Ends the sequence as a stop does: the result is not set
+              return;
             }
           }
         }

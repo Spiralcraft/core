@@ -1,0 +1,768 @@
+<test:TestGroup
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:st="class:/spiralcraft/task/test/"
+  xmlns:fn="class:/spiralcraft/lang/functions/"
+  >
+  <name>spiralcraft.task.test.BreakOnException
+  </name>
+
+  <sequence>
+
+    <st:StopRun>
+      <name>Default: a failed step does not end the sequence
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>boom 2
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("f2").runs==1
+        &amp;&amp; .marker("m3").runs==1
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 2"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Explicitly false: a failed step does not end the sequence
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>false
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>boom 2
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("f2").runs==1
+        &amp;&amp; .marker("m3").runs==1
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 2"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Default: two failed steps, the command carries the last one
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>boom 2
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f3
+              </name>
+              <failure>boom 3
+              </failure>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("f2").runs==1
+        &amp;&amp; .marker("f3").runs==1
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 3"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Default: the result is set after a failed step
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>boom 2
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m3").runs==1
+        &amp;&amp; .touches==1
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 2"
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: the step after the failed one does not run
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>boom 2
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("f2").runs==1
+        &amp;&amp; .marker("m3").runs==0 &amp;&amp; .marker("m3").created==0
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 2"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: with two failed steps the command carries the first, the only one
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>boom 2
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f3
+              </name>
+              <failure>boom 3
+              </failure>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("f2").runs==1
+        &amp;&amp; .marker("f3").runs==0 &amp;&amp; .marker("f3").created==0
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 2"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: a failure recorded and not thrown also ends the sequence
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>recorded 2
+              </failure>
+              <record>true
+              </record>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("f2").runs==1
+        &amp;&amp; .marker("m3").runs==0 &amp;&amp; .marker("m3").created==0
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="recorded 2"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break set, no failure: every step runs and the result is set
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m2
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("m2").runs==1
+        &amp;&amp; .marker("m3").runs==1
+        &amp;&amp; .exception==null
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+        &amp;&amp; .touches==1
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break set, no failure, no result expression: every step runs
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m2
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("m2").runs==1
+        &amp;&amp; .marker("m3").runs==1
+        &amp;&amp; .exception==null
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>No break, no failure: every step runs and the result is set
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m2
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("m2").runs==1
+        &amp;&amp; .marker("m3").runs==1
+        &amp;&amp; .exception==null
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+        &amp;&amp; .touches==1
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: the first step fails
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>f1
+              </name>
+              <failure>boom 1
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m2
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("f1").runs==1
+        &amp;&amp; .marker("m2").runs==0 &amp;&amp; .marker("m2").created==0
+        &amp;&amp; .marker("m3").runs==0 &amp;&amp; .marker("m3").created==0
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 1"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: the last step fails
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m2
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f3
+              </name>
+              <failure>boom 3
+              </failure>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .marker("m2").runs==1
+        &amp;&amp; .marker("f3").runs==1
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 3"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: the only step fails
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>f1
+              </name>
+              <failure>boom 1
+              </failure>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("f1").runs==1
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 1"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: the result is not set after a failed step
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>boom 2
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m3
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m3").runs==0 &amp;&amp; .marker("m3").created==0
+        &amp;&amp; .touches==0
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 2"
+        &amp;&amp; .task.completed &amp;&amp; !.task.stopped
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: the result is not set when the first step fails
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:MarkScenario>
+              <name>f1
+              </name>
+              <failure>boom 1
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m2
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .touches==0
+        &amp;&amp; .marker("m2").runs==0 &amp;&amp; .marker("m2").created==0
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 1"
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Break: the result is not set when the last step fails
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:MarkScenario>
+              <name>m1
+              </name>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>f2
+              </name>
+              <failure>boom 2
+              </failure>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .marker("m1").runs==1
+        &amp;&amp; .touches==0
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 2"
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Stop from the top, break set
+      </name>
+      <how>command
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:WaitScenario>
+              <name>w
+              </name>
+            </st:WaitScenario>
+            <st:MarkScenario>
+              <name>m
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .task.stopped
+        &amp;&amp; .waiter("w").lastTask.stopped
+        &amp;&amp; .waiter("w").ends==1
+        &amp;&amp; !.waiter("w").timedOut
+        &amp;&amp; .marker("m").runs==0 &amp;&amp; .marker("m").created==0
+        &amp;&amp; .touches==0
+        &amp;&amp; .exception==null
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Stop from the top, break not set
+      </name>
+      <how>command
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>false
+          </breakOnException>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:WaitScenario>
+              <name>w
+              </name>
+            </st:WaitScenario>
+            <st:MarkScenario>
+              <name>m
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .task.stopped
+        &amp;&amp; .waiter("w").lastTask.stopped
+        &amp;&amp; .waiter("w").ends==1
+        &amp;&amp; !.waiter("w").timedOut
+        &amp;&amp; .marker("m").runs==0 &amp;&amp; .marker("m").created==0
+        &amp;&amp; .touches==0
+        &amp;&amp; .exception==null
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Stop after a failed step, break not set: the sequence ends as stopped and keeps the exception
+      </name>
+      <how>command
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>false
+          </breakOnException>
+          <resultX>[st:StopRun].touch()
+          </resultX>
+          <scenarios>
+            <st:MarkScenario>
+              <name>f1
+              </name>
+              <failure>boom 1
+              </failure>
+            </st:MarkScenario>
+            <st:WaitScenario>
+              <name>w
+              </name>
+            </st:WaitScenario>
+            <st:MarkScenario>
+              <name>m
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .task.stopped
+        &amp;&amp; .waiter("w").lastTask.stopped
+        &amp;&amp; .waiter("w").ends==1
+        &amp;&amp; .marker("m").runs==0 &amp;&amp; .marker("m").created==0
+        &amp;&amp; .touches==0
+        &amp;&amp; .exception!=null &amp;&amp; .rootCause.message=="boom 1"
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>A step stopped on its own, break set: the sequence goes on
+      </name>
+      <how>none
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:WaitScenario>
+              <name>w
+              </name>
+              <selfStop>true
+              </selfStop>
+            </st:WaitScenario>
+            <st:MarkScenario>
+              <name>m
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .waiter("w").lastTask.stopped
+        &amp;&amp; .marker("m").runs==1
+        &amp;&amp; !.task.stopped
+        &amp;&amp; .task.completed
+        &amp;&amp; .exception==null
+      </testX>
+    </st:StopRun>
+
+    <st:StopRun>
+      <name>Stop before the run, break set
+      </name>
+      <how>before
+      </how>
+      <subject>
+        <task:Sequence>
+          <breakOnException>true
+          </breakOnException>
+          <scenarios>
+            <st:MarkScenario>
+              <name>f1
+              </name>
+              <failure>boom 1
+              </failure>
+            </st:MarkScenario>
+            <st:MarkScenario>
+              <name>m
+              </name>
+            </st:MarkScenario>
+          </scenarios>
+        </task:Sequence>
+      </subject>
+      <testX>
+        .task.completed
+        &amp;&amp; .task.stopped
+        &amp;&amp; .marker("f1").created==0
+        &amp;&amp; .marker("m").runs==0 &amp;&amp; .marker("m").created==0
+        &amp;&amp; .exception==null
+      </testX>
+    </st:StopRun>
+
+    <test:Assertion>
+      <name>Called from an expression: a sequence that breaks throws an AccessException
+      </name>
+      <subjectX>[*st:BreakCallFails].().[*st:CatchAccess]
+      </subjectX>
+      <testX>.=="spiralcraft.lang.AccessException"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>Called from an expression: fn:Try around a sequence that breaks gives null
+      </name>
+      <subjectX>[*st:BreakCallFails].().[*fn:Try{stackTrace:=false}]
+      </subjectX>
+      <testX>.==null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>Called from an expression: the same sequence with no failed step gives its result
+      </name>
+      <subjectX>[*st:BreakCallOk].().[*fn:Try{stackTrace:=false}]
+      </subjectX>
+      <testX>.=="done"
+      </testX>
+    </test:Assertion>
+
+  </sequence>
+</test:TestGroup>

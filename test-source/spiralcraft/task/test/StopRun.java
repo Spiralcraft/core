@@ -141,6 +141,21 @@ public class StopRun
     { return command.getException();
     }
 
+    /**
+     * The first exception in the cause chain of the command's exception,
+     *   the one a step threw or recorded, under the contextual exceptions
+     *   that each level of tasks wraps it in; null when the command has
+     *   no exception
+     */
+    public Throwable getRootCause()
+    {
+      Throwable cause=command.getException();
+      while (cause!=null && cause.getCause()!=null)
+      { cause=cause.getCause();
+      }
+      return cause;
+    }
+
     public AbstractTask getSecondTask()
     {
       return secondCommand!=null
