@@ -78,6 +78,12 @@ public class Sequence<Tresult>
   { this.scenarios=scenarios;
   }
 
+  /**
+   * Stop the sequence and skip the result when a subtask throws an
+   *   exception
+   *   
+   * @param val
+   */
   public void setBreakOnException(boolean val)
   { this.breakOnException=val;
   }
