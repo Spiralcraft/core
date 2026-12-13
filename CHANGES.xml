@@ -11,6 +11,26 @@
     
     <detail>
       <scm:Change>
+        <revision>-dev194
+        </revision>
+
+        <notes>
+          <scm:Note>Throw exceptions up through the top level
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft/task/TaskRunner.java
+        </path>
+        
+        <resources>
+          <URI>data/kit/AbstractBatchService.java
+          </URI>
+          <URI>pool/Pool.java
+          </URI>
+        </resources>
+      </scm:Change>    
+
+      <scm:Change>
         <revision>-dev193
         </revision>
 
