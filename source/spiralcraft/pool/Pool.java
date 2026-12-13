@@ -37,6 +37,7 @@ public class Pool<T>
   implements Lifecycle
 {
 
+  private static final long STOP_WAIT_MS=10000;
   private static int NEXT_ID=0;
   protected String identifier;
   protected int id=NEXT_ID++;
@@ -225,12 +226,23 @@ public class Pool<T>
     
   }
 
+  /**
+   * Wait for checked out resources to come back, for no longer than
+   *   STOP_WAIT_MS. Called with the monitor held.
+   */
   private void collectCheckouts()
   { 
+    long deadline=System.currentTimeMillis()+STOP_WAIT_MS;
     try
     {
       while (!_out.isEmpty())
       { 
+        long remaining=deadline-System.currentTimeMillis();
+        if (remaining<=0)
+        {
+          log.info(tag+": Timed out waiting for "+_out.size()+" checkouts");
+          break;
+        }
         if (logLevel.isInfo())
         { 
           log.info(tag+": Waiting for "+_out.size()+" checkouts...");
@@ -238,10 +250,7 @@ public class Pool<T>
           { log.info(tag+": Checked out: "+o.toString());
           }
         }
-        _monitor.wait(5000);
-      }
-      if (!_out.isEmpty())
-      { log.info(tag+": Timed out waiting for "+_out.size()+" checkouts");
+        _monitor.wait(Math.min(5000,remaining));
       }
     }
     catch (InterruptedException x)
@@ -264,8 +273,13 @@ public class Pool<T>
       _stopping=true;
       _started=false;
       collectCheckouts();
-      
-      _keeper.stop();
+    }
+
+    // The keeper takes the monitor, so it is joined outside it
+    _keeper.stop();
+
+    synchronized (_monitor)
+    {
       clearReturnQueue();
       while (!_available.isEmpty())
       { _factory.discardResource( popAvailable().resource );

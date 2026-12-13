@@ -77,8 +77,13 @@ public abstract class AbstractBatchService<Tdata>
       }
     );
   
+  private static final long STOP_WAIT_MS=10000;
+
   private boolean running;
   
+  // True while a batch is being processed. Guarded by monitor.
+  private boolean updating;
+
   private Object monitor=new Object();
   
   private Space space;
@@ -174,11 +179,38 @@ public abstract class AbstractBatchService<Tdata>
     {
       running=false;
       updater.stop();
+      awaitUpdate();
     }
     super.stop();
     
   }
   
+  /**
+   * Wait for a batch in progress to finish, for no longer than
+   *   STOP_WAIT_MS. Called with the monitor held.
+   */
+  private void awaitUpdate()
+  {
+    long deadline=System.currentTimeMillis()+STOP_WAIT_MS;
+    try
+    {
+      while (updating)
+      {
+        long remaining=deadline-System.currentTimeMillis();
+        log.info("Waiting "+remaining+"ms for a batch in progress");
+        if (remaining<=0)
+        {
+          log.log(Level.WARNING,"Timed out waiting for a batch in progress");
+          break;
+        }
+        monitor.wait(remaining);
+      }
+    }
+    catch (InterruptedException x)
+    { log.log(Level.WARNING,"Interrupted waiting for a batch in progress",x);
+    }
+  }
+
 
   protected abstract void processBatch(ArrayList<Tdata> factBuffer)
     throws DataException;
@@ -212,6 +244,9 @@ public abstract class AbstractBatchService<Tdata>
       session.setSpace(space);
       sessionChannel.push(session);
       
+      synchronized (monitor)
+      { updating=true;
+      }
       try
       {
         processBatch(factBuffer);  
@@ -226,7 +261,13 @@ public abstract class AbstractBatchService<Tdata>
           );
       }
       finally
-      { sessionChannel.pop();
+      {
+        sessionChannel.pop();
+        synchronized (monitor)
+        {
+          updating=false;
+          monitor.notifyAll();
+        }
       }
     }
     
