@@ -328,6 +328,7 @@ public class TaskRunner
     
     
             
+    Throwable failure=null;
     push();
     try
     {
@@ -383,14 +384,17 @@ public class TaskRunner
         }
         if (command.getException()!=null)
         {
+          failure=command.getException();
           log.log
             (Level.SEVERE,"Scenario "+scenario+" complete with exception."
-            ,command.getException()
+            ,failure
             );
         }
       }
       catch (Throwable x)
-      { log.log(Level.SEVERE,"Uncaught exception running "+scenario,x);
+      { 
+        failure=x;
+        log.log(Level.SEVERE,"Uncaught exception running "+scenario,x);
       }
       scenario.stop();
       stop();
@@ -399,6 +403,9 @@ public class TaskRunner
       }
       if (rootContext!=null)
       { rootContext.stop();
+      }
+      if (failure!=null)
+      { throw new ExecutionException("Scenario "+scenario+" failed",failure);
       }
     }   
     catch (LifecycleException x)
