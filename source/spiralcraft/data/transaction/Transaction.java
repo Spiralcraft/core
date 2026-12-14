@@ -103,6 +103,9 @@ public class Transaction
   private Nesting nesting;
   private State state;
   private boolean rollbackOnly;
+  // Set when commitLocal() fails after the commit phase has begun: the
+  //   transaction is neither committed again nor rolled back
+  private boolean commitFailed;
   private ArrayList<Transaction> subtransactions
     =new ArrayList<Transaction>();
   
@@ -321,6 +324,13 @@ public class Transaction
     else if (rollbackOnly)
     { throw new RollbackException();
     }
+    else if (commitFailed)
+    { 
+      throw new TransactionException
+        ("xid "+id+": commit already failed after the commit phase began"
+        +"- not committed again"
+        );
+    }
     else
     {
       if (state==State.STARTED)
@@ -346,6 +356,7 @@ public class Transaction
     throws TransactionException
   {
   
+    boolean ok=false;
     try
     {
       if (state==State.PREPARED)
@@ -416,6 +427,7 @@ public class Transaction
           branch.commit();
         }
         state=State.COMMITTED;
+        ok=true;
       }
       else
       { 
@@ -431,6 +443,12 @@ public class Transaction
         +" - RESOURCE MANAGER PROTOCOL ERROR POSSIBLE"
         ,x);
     }    
+    finally
+    { 
+      if (!ok && state==State.PREPARED)
+      { commitFailed=true;
+      }
+    }
   }
   
   public synchronized void prepare()
@@ -498,6 +516,25 @@ public class Transaction
       }
 
     }
+    catch (TransactionException x)
+    { 
+      // A failed prepare ends the transaction. The paths above that roll
+      //   back before they throw leave it ABORTED.
+      if (state==State.STARTED)
+      { 
+        try
+        { rollback();
+        }
+        catch (TransactionException y)
+        { 
+          log.log
+            (Level.WARNING
+            ,"Rollback failure for xid "+id+" after a failed prepare"
+            ,y);
+        }
+      }
+      throw x;
+    }
     catch (RuntimeException x)
     { 
       rollbackOnComplete();
@@ -513,7 +550,23 @@ public class Transaction
     try
     {
     
-      if (state==State.STARTED
+      if ((state==State.STARTED || state==State.PREPARED)
+          && parent!=null && nesting==Nesting.PROPOGATE
+         )
+      {
+        // A propagated child is a participant: the root rolls back
+        if (debug)
+        {
+          log.fine
+          ("Transaction #"+getId()
+            +" propogated child of #"+parent.getId()
+            +" marking rollback only"
+          );
+        }
+        rollbackOnComplete();
+        state=State.ABORTED;
+      }
+      else if (state==State.STARTED
           || state==State.PREPARED
       )
       {
@@ -548,6 +601,11 @@ public class Transaction
 
         for (Transaction transaction : subtransactions)
         { 
+          if (transaction.getState()!=State.STARTED
+              && transaction.getState()!=State.PREPARED
+             )
+          { continue;
+          }
           if (debug)
           {
             log.fine
@@ -589,6 +647,8 @@ public class Transaction
               ,x);
           }
         }
+        state=State.ABORTED;
+        rollbackOnly=true;
       }
       else
       { throw new IllegalStateException("Cannot rollback in state "+state);
@@ -688,7 +748,17 @@ public class Transaction
                 (Level.WARNING
                 ,"Commit failure for xid "+id+" on commit during complete"
                 ,x);
-              rollback();
+              if (state==State.STARTED)
+              { rollback();
+              }
+              else if (state==State.PREPARED)
+              {
+                log.log
+                  (Level.WARNING
+                  ,"xid "+id+" failed after the commit phase began:"
+                  +" left uncommitted, not rolled back"
+                  );
+              }
             }
             catch (TransactionException y)
             { 

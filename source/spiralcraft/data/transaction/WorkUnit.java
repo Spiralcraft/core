@@ -104,7 +104,18 @@ public abstract class WorkUnit<Tresult>
             )
             && !transaction.getRollbackOnComplete()
             )
-        { transaction.commit();
+        { 
+          try
+          { transaction.commit();
+          }
+          catch (TransactionException x)
+          { 
+            // No rollback once the commit phase has begun
+            if (transaction.getState()==Transaction.State.STARTED)
+            { transaction.rollback();
+            }
+            throw x;
+          }
         }
       }
       return ret;
@@ -116,7 +127,7 @@ public abstract class WorkUnit<Tresult>
         if (debug)
         { log.fine("Rolling back on "+x.getCause());
         }
-        transaction.rollback();
+        abort();
       }
       throw x;
     }
@@ -127,7 +138,7 @@ public abstract class WorkUnit<Tresult>
         if (debug)
         { log.fine("Rolling back on "+x);
         }
-        transaction.rollback();
+        abort();
       }
       throw x;
     }
@@ -138,7 +149,7 @@ public abstract class WorkUnit<Tresult>
         if (debug)
         { log.fine("Rolling back on "+x);
         }
-        transaction.rollback();
+        abort();
       }
       throw x;
     }
@@ -152,6 +163,21 @@ public abstract class WorkUnit<Tresult>
     
   }
   
+  
+  /**
+   * On a failure: the owner of the transaction rolls it back, from STARTED
+   *   only; a participant marks it rollback-only for the owner.
+   */
+  private void abort()
+    throws TransactionException
+  {
+    if (!newTransaction)
+    { transaction.rollbackOnComplete();
+    }
+    else if (transaction.getState()==Transaction.State.STARTED)
+    { transaction.rollback();
+    }
+  }
   
   protected abstract Tresult run()
     throws WorkException;

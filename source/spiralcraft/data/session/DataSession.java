@@ -328,7 +328,10 @@ public class DataSession
     }
     catch (DataException x)
     { 
-      transaction.rollback();
+      if (transaction.getState()==Transaction.State.STARTED)
+      { transaction.rollback();
+      }
+      throw x;
     }
     finally
     { 
@@ -451,7 +454,7 @@ public class DataSession
         }
         finally
         {
-          if (!ok)
+          if (!ok && transaction.getState()==Transaction.State.STARTED)
           { transaction.rollback();
           }
         }
