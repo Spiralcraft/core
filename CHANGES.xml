@@ -10,6 +10,29 @@
     </authorId>
     
     <detail>
+     <scm:Change>
+        <revision>-dev194
+        </revision>
+
+        <notes>
+          <scm:Note>Tighten transaction rollback semantics
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft/data
+        </path>
+        
+        <resources>
+          <URI>session/DataSession.java
+          </URI>
+          <URI>transaction/Transaction.java
+          </URI>
+          <URI>transaction/WorkUnit.java
+          </URI>
+        </resources>
+      </scm:Change>    
+
+
       <scm:Change>
         <revision>-dev194
         </revision>
