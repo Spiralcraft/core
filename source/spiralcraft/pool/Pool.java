@@ -340,6 +340,20 @@ public class Pool<T>
   {
     long lastUse=Clock.instance().approxTimeMillis();
     T ret=null;
+
+    // When none is available, take back one of the resources returned (fast
+    //   check-in) before waiting, outside the monitor, so a sequential
+    //   checkout reuses what was just returned instead of waiting for the
+    //   keeper and a new resource. A checkout that finds one available is
+    //   not delayed, and the keeper takes back the rest.
+    boolean noneAvailable;
+    synchronized (_monitor)
+    { noneAvailable=_available.isEmpty();
+    }
+    if (noneAvailable)
+    { checkinOneReturned();
+    }
+
     synchronized (_monitor)
     {
       if (_stopping)
@@ -533,6 +547,22 @@ public class Pool<T>
   // Private Members
   //
   //////////////////////////////////////////////////////////////////
+
+  private void checkinOneReturned()
+  {
+    if (fastCheckin)
+    {
+      T resource;
+      synchronized (returnQueue)
+      {
+        if (returnQueue.isEmpty())
+        { return;
+        }
+        resource=returnQueue.removeFirst();
+      }
+      doCheckin(resource);
+    }
+  }
 
   private void clearReturnQueue()
   {
@@ -731,10 +761,18 @@ public class Pool<T>
     }
   }
 
+  private int returnQueueSize()
+  {
+    synchronized (returnQueue)
+    { return returnQueue.size();
+    }
+  }
+
   private void grow()
   {
     // Include _waitingCount in computation to stay ahead of rush
-    while ( ( getNumAvailable() - _waitingCount) <_minAvailable
+    while ( ( getNumAvailable() + returnQueueSize() - _waitingCount)
+              <_minAvailable
             && getTotalSize()<_maxCapacity 
             && _started
           )
@@ -760,7 +798,7 @@ public class Pool<T>
 
     for (int i=0;i<snapshot.length;i++)
     {
-      if (snapshot[i].checkOutTime-time>_overdueSeconds*1000)
+      if (time-snapshot[i].checkOutTime>_overdueSeconds*1000)
       {
         Reference<T> ref=null;
         synchronized (_monitor)
