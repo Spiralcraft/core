@@ -170,14 +170,18 @@ public class Session<Tcontext>
         if (usingLocalSession)
         {
           sessionChannel.push(null);
-          dataSessionFocus.reset();
-          Setter.applyArray(initialSetters);
+          try
+          {
+            dataSessionFocus.reset();
+            Setter.applyArray(initialSetters);
+            super.work();
+          }
+          finally
+          { sessionChannel.pop();
+          }
         }
-        
-        super.work();
-        
-        if (usingLocalSession)
-        { sessionChannel.pop();
+        else
+        { super.work();
         }
       }
     };
