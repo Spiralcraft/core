@@ -55,7 +55,9 @@ public class Pool<T>
   private int _minAvailable=1;
   private volatile long _lastUse=0;
   private long _maintenanceInterval=500;
-  private Keeper _keeper=new Keeper();
+  // A new keeper for each start: a keeper left running past the stop's
+  //   bound keeps its own stopped state
+  private Keeper _keeper;
   private Stack<Reference<T>> _available
     =new Stack<Reference<T>>();
   private IdentityHashMap<Object,Reference<T>> _out
@@ -219,6 +221,7 @@ public class Pool<T>
       _stopping=false;
       _started=true;
       restoreInitial(_maxStartupMs);
+      _keeper=new Keeper();
       _keeper.start();
       _monitor.notifyAll();
       
@@ -268,15 +271,20 @@ public class Pool<T>
     if (logLevel.isFine())
     { log.fine("Stopping...");
     }
+    Keeper keeper;
     synchronized (_monitor)
     {
       _stopping=true;
       _started=false;
       collectCheckouts();
+      keeper=_keeper;
     }
 
-    // The keeper takes the monitor, so it is joined outside it
-    _keeper.stop();
+    // The keeper takes the monitor, so it is joined outside it; a pool
+    //   never started has none
+    if (keeper!=null)
+    { keeper.stop();
+    }
 
     synchronized (_monitor)
     {
@@ -307,6 +315,14 @@ public class Pool<T>
   public int getNumAvailable()
   { return _available.size();
   }
+  /**
+   * Whether the pool is started, for a subclass's hooks: a check-in to a
+   *   stopped pool is discarded after its hook runs.
+   */
+  protected boolean isStarted()
+  { return _started;
+  }
+
 
   public void setOnCheckout(Sink<T> onCheckout)
   { this.onCheckout=onCheckout;
@@ -495,13 +511,16 @@ public class Pool<T>
     }
     
     _lastUse=Clock.instance().approxTimeMillis();
-    _checkInsCount++;
-    if (meter!=null)
-    { checkInsRegister.inc();
-    }
 
     synchronized (_monitor)
     {
+      // Counted under the monitor: check-ins run on the keeper and on
+      //   checking-out threads at once
+      _checkInsCount++;
+      if (meter!=null)
+      { checkInsRegister.inc();
+      }
+
       Reference<T> ref=removeOut(resource);
       if (ref!=null)
       {
@@ -532,11 +551,12 @@ public class Pool<T>
   {
     _lastUse=Clock.instance().approxTimeMillis();
     synchronized (_monitor)
-    { removeOut(resource);
-    }
-    _clientDiscardsCount++;
-    if (meter!=null)
-    { clientDiscardsRegister.inc();
+    {
+      removeOut(resource);
+      _clientDiscardsCount++;
+      if (meter!=null)
+      { clientDiscardsRegister.inc();
+      }
     }
 
     _factory.discardResource(resource);
@@ -606,7 +626,15 @@ public class Pool<T>
       { _keeperMonitor.notify();
       }
       try
-      { keeperThread.join();
+      {
+        keeperThread.join(STOP_WAIT_MS);
+        if (keeperThread.isAlive())
+        {
+          log.warning
+            (name+": Did not stop within "+STOP_WAIT_MS+"ms; the pool stops"
+            +" without it"
+            );
+        }
       }
       catch (InterruptedException x)
       { log.fine("Interrupted joining keeper thread",x);
@@ -802,7 +830,15 @@ public class Pool<T>
       {
         Reference<T> ref=null;
         synchronized (_monitor)
-        { ref=removeOut(snapshot[i].resource);
+        {
+          ref=removeOut(snapshot[i].resource);
+          if (ref!=null)
+          {
+            _overdueDiscardsCount++;
+            if (meter!=null)
+            { overdueDiscardsRegister.inc();
+            }
+          }
         }
         if (ref!=null)
         { 
@@ -818,13 +854,7 @@ public class Pool<T>
     {
       Iterator<T> it=discardList.iterator();
       while (it.hasNext())
-      { 
-        _overdueDiscardsCount++;
-        if (meter!=null)
-        { overdueDiscardsRegister.inc();
-        }
-
-        _factory.discardResource(it.next()); 
+      { _factory.discardResource(it.next());
       }
     }
     
@@ -842,16 +872,31 @@ public class Pool<T>
 
     if (ref.resource!=null)
     {
+      boolean stopped;
       synchronized (_monitor)
       { 
-        pushAvailable(ref);
-        _monitor.notify();
+        // Every resource created is counted, as before the keeper's join
+        //   was bounded; one created after a stop is discarded, the stop's
+        //   sweep having passed
+        _addsCount++;
+        if (meter!=null)
+        { addsRegister.inc();
+        }
+        stopped=!_started;
+        if (!stopped)
+        {
+          pushAvailable(ref);
+          _monitor.notify();
+        }
       }
-      _addsCount++;
-      if (meter!=null)
-      { addsRegister.inc();
+      if (stopped)
+      {
+        if (logLevel.isFine())
+        { log.fine(tag+": Discarding a resource created after the stop");
+        }
+        _factory.discardResource(ref.resource);
+        return;
       }
-      
 
       if (logLevel.isDebug())
       { log.fine("Added resource "+ref.resource.getClass().getName());
@@ -885,7 +930,12 @@ public class Pool<T>
     synchronized (_monitor)
     {
       if (!_available.isEmpty())
-      { resource=popAvailable().resource;
+      {
+        resource=popAvailable().resource;
+        _removesCount++;
+        if (meter!=null)
+        { removesRegister.inc();
+        }
       }
     }
     
@@ -897,11 +947,6 @@ public class Pool<T>
       catch (Exception x)
       { log.log(Level.WARNING,"Exception discarding pooled resource. ",x);
       }
-      _removesCount++;
-      if (meter!=null)
-      { removesRegister.inc();
-      }
-      
     }
   }
 }
