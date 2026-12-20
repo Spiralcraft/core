@@ -58,6 +58,10 @@ public class Pool<T>
   // A new keeper for each start: a keeper left running past the stop's
   //   bound keeps its own stopped state
   private Keeper _keeper;
+
+  // Failures of the factory in a row, for the log; written by add(), on the
+  //   keeper or at start
+  private int _creationFailures;
   private Stack<Reference<T>> _available
     =new Stack<Reference<T>>();
   private IdentityHashMap<Object,Reference<T>> _out
@@ -276,6 +280,8 @@ public class Pool<T>
     {
       _stopping=true;
       _started=false;
+      // Waiting checkouts fail as the pool stops, not at their timeout
+      _monitor.notifyAll();
       collectCheckouts();
       keeper=_keeper;
     }
@@ -778,7 +784,11 @@ public class Pool<T>
                || System.currentTimeMillis()-start<maxWait
                )
           )
-    { add();
+    {
+      // A failure waits for the keeper's next cycle
+      if (!add())
+      { break;
+      }
     }
     
     if (!_conserve)
@@ -804,7 +814,11 @@ public class Pool<T>
             && getTotalSize()<_maxCapacity 
             && _started
           )
-    { add();
+    {
+      // A failure waits for the keeper's next cycle
+      if (!add())
+      { break;
+      }
     }
   }
 
@@ -831,7 +845,14 @@ public class Pool<T>
         Reference<T> ref=null;
         synchronized (_monitor)
         {
-          ref=removeOut(snapshot[i].resource);
+          // Tested again under the monitor: the resource may have been
+          //   returned and checked out again since the snapshot
+          Reference<T> current=_out.get(snapshot[i].resource);
+          if (current!=null
+              && time-current.checkOutTime>_overdueSeconds*1000
+             )
+          { ref=removeOut(snapshot[i].resource);
+          }
           if (ref!=null)
           {
             _overdueDiscardsCount++;
@@ -860,18 +881,44 @@ public class Pool<T>
     
   }
 
-  private void add()
+  /**
+   * Create a resource and add it to the pool
+   *
+   * @return false when the factory failed to create one
+   */
+  private boolean add()
   {
     Reference<T> ref=new Reference<T>();
     try
     { ref.resource=_factory.createResource();
     }
     catch (Throwable x)
-    { log.log(Level.SEVERE,"Exception creating pooled resource. ",x);
+    {
+      // The first failure of a streak in full, the rest briefly
+      _creationFailures++;
+      if (_creationFailures==1)
+      { log.log(Level.SEVERE,"Exception creating pooled resource. ",x);
+      }
+      else if (logLevel.isFine())
+      {
+        log.fine
+          ("Exception creating pooled resource ("+_creationFailures
+          +" in a row): "+x
+          );
+      }
     }
 
     if (ref.resource!=null)
     {
+      if (_creationFailures>0)
+      {
+        log.info
+          ("Created a pooled resource after "+_creationFailures
+          +" failures"
+          );
+        _creationFailures=0;
+      }
+
       boolean stopped;
       synchronized (_monitor)
       { 
@@ -895,13 +942,15 @@ public class Pool<T>
         { log.fine(tag+": Discarding a resource created after the stop");
         }
         _factory.discardResource(ref.resource);
-        return;
+        return true;
       }
 
       if (logLevel.isDebug())
       { log.fine("Added resource "+ref.resource.getClass().getName());
       }
+      return true;
     }
+    return false;
   }
 
   private Reference<T> popAvailable()
