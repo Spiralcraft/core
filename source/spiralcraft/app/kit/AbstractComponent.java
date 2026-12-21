@@ -659,6 +659,9 @@ public class AbstractComponent
     }
     catch (NoSuchMethodException x)
     {  
+      log.log(Level.WARNING,
+        "State constructor (int, String) not found for "
+          +getStateClass().getName(),x);
     }    
     
     Focus<?> parentContext=focusChain;

@@ -15,6 +15,7 @@
 package spiralcraft.command;
 
 import java.util.List;
+import java.util.function.Function;
 
 import spiralcraft.util.ListMap;
 
@@ -38,6 +39,29 @@ public class CallInterface
   { this.commands.add(verb,command);
   }
   
+  public void add(String verb,Runnable action)
+  {
+    add(verb,new SimpleCommandFactory()
+    {
+      @Override
+      public void execute()
+      { action.run();
+      }
+    });
+  }
+  
+
+  public <Tcontext,Tresult> void add(String verb,Function<Tcontext,Tresult> action)
+  {
+    add(verb,new FunctionCommandFactory<Tcontext,Tresult>()
+    {
+      @Override
+      public Tresult apply(Tcontext context)
+      { return action.apply(context);
+      }
+    });
+  }
+    
   @SuppressWarnings({ "rawtypes", "unchecked" })
   public void execute(Call call)
   { 
@@ -54,8 +78,8 @@ public class CallInterface
     for (CommandFactory<?,?,?> candidate: candidates)
     { 
       if (call.context==null 
-          || (factory.getContextReflector()==null)
-          || (factory.getContextReflector().accepts(call.context.getClass())
+          || (candidate.getContextReflector()==null)
+          || (candidate.getContextReflector().accepts(call.context.getClass())
              )
          )
       { factory=candidate;
