@@ -16,6 +16,31 @@
         </revision>
 
         <notes>
+          <scm:Note>Enhancements and bug fixes for building app components
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft
+        </path>
+        
+        <resources>
+          <URI>app/kit/AbstractComponent.java
+          </URI>
+          <URI>app/kit/SimpleMessageHandler.java
+          </URI>
+          <URI>command/CallInterface.java
+          </URI>
+          <URI>command/FunctionCommandFactory.java
+          </URI>
+        </resources>
+
+      </scm:Change>  
+
+      <scm:Change>
+        <revision>-dev194
+        </revision>
+
+        <notes>
           <scm:Note>Allow pool checkout to take queued checked-in connection
           </scm:Note>
         </notes>
