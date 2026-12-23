@@ -131,6 +131,8 @@ public class RoutingFixture
       addHandler(new SimpleMessageHandler
         (() -> lifecycle("dispose"),DisposeMessage.TYPE,false));
       CallHandler calls=new CallHandler();
+
+
       calls.callInterface.add
         ("ask"
         ,(String failing) ->
@@ -142,12 +144,18 @@ public class RoutingFixture
             return getState().getLocalId();
           }
         );
+
       calls.callInterface.add
         ("down"
         ,(String paths) ->
-          { return down(paths,this::callDown,this::seen);
+          { return down
+              (paths
+              ,(path,verb,context) -> callDown(path,verb,context)
+              ,this::seen
+              );
           }
         );
+        
       addHandler(new CallWatch(this::seen));
       addHandler(calls);
     }
