@@ -14,6 +14,10 @@
 //
 package spiralcraft.app;
 
+import java.util.function.Consumer;
+
+import spiralcraft.command.MultiCall;
+import spiralcraft.command.SimpleCall;
 import spiralcraft.common.ContextualException;
 import spiralcraft.lang.Focus;
 import spiralcraft.lang.kit.AbstractChainableContext;
@@ -31,6 +35,9 @@ public class CallContext
   extends AbstractChainableContext
 {
   
+  /** Path segment for every sibling */
+  public static final String ALL="*";
+
   private ThreadLocalStack<CallState> stack
     =new ThreadLocalStack<CallState>();
 
@@ -62,6 +69,59 @@ public class CallContext
     }
   }
   
+  /**
+   * <p>Call a verb on the component a path leads to, from wherever the sender
+   *   starts the message.
+   * </p>
+   *
+   * <p>With a "*" in the path the result is a List of the results of every
+   *   component that answered.
+   * </p>
+   *
+   * @param sender Dispatches the message, with the path in place
+   */
+  public <Tcontext,Tresult> Tresult call
+    (Consumer<CallMessage> sender,Path path,String verb,Tcontext context)
+  {
+    if (path.containsElement(ALL))
+    {
+      MultiCall<Tcontext,Object> call
+        =new MultiCall<Tcontext,Object>(verb,context);
+      send(sender,path,new CallMessage(call));
+      throwIfFailed(call.getException());
+      @SuppressWarnings("unchecked")
+      Tresult results=(Tresult) call.getResults();
+      return results;
+    }
+    SimpleCall<Tcontext,Tresult> call
+      =new SimpleCall<Tcontext,Tresult>(verb,context);
+    send(sender,path,new CallMessage(call));
+    throwIfFailed(call.getException());
+    return call.getResult();
+  }
+
+  /**
+   * Send a message with a path in place, and the one before it restored after
+   */
+  public void send
+    (Consumer<CallMessage> sender,Path path,CallMessage message)
+  {
+    pushCall(path);
+    try
+    { sender.accept(message);
+    }
+    finally
+    { popCall();
+    }
+  }
+
+  private void throwIfFailed(Exception exception)
+  {
+    if (exception!=null)
+    { throw new RuntimeException(exception);
+    }
+  }
+
   public void pushCall(Path path)
   { stack.push(new CallState(path));
   }

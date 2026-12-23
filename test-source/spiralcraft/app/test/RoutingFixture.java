@@ -5,8 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import spiralcraft.app.CallMessage;
 import spiralcraft.app.Component;
 import spiralcraft.app.Dispatcher;
 import spiralcraft.app.DisposeMessage;
@@ -43,6 +45,7 @@ import spiralcraft.util.Sequence;
  *   message or a call goes. Each check starts one, does one thing, and gives
  *   the components that answered as text: their id paths under the service,
  *   in order, then " = " and a call's result or " ! " and the failure.
+ *   The verb "ask" answers; "down" calls down from the component it reaches.
  * </p>
  *
  * <pre>
@@ -106,6 +109,10 @@ public class RoutingFixture
     { return getState().getIdPath().subsequence(1).format("/");
     }
 
+    private void seen(String when)
+    { frames.add(path()+when+(getState().isNewFrame()?"*":""));
+    }
+
     private void lifecycle(String name)
     {
       if (inItem && ready.getCount()==0)
@@ -135,8 +142,75 @@ public class RoutingFixture
             return getState().getLocalId();
           }
         );
+      calls.callInterface.add
+        ("down"
+        ,(String paths) ->
+          { return down(paths,this::callDown,this::seen);
+          }
+        );
+      addHandler(new CallWatch(this::seen));
       addHandler(calls);
     }
+  }
+
+  /** Notes each call a component handles, on its way or for itself */
+  static class CallWatch
+    extends AbstractMessageHandler
+  {
+    private final Consumer<String> seen;
+
+    CallWatch(Consumer<String> seen)
+    {
+      super(CallMessage.TYPE);
+      this.contextual=true;
+      this.seen=seen;
+    }
+
+    @Override
+    protected void doHandler
+      (Dispatcher dispatcher,Message message,MessageHandlerChain next)
+    {
+      seen.accept("");
+      next.handleMessage(dispatcher,message);
+    }
+  }
+
+  interface Down
+  {
+    Object call(Path path,String verb,String argument);
+  }
+
+  /**
+   * Calls down along each path of a list, "path,path", and gives the results
+   *   or failures. "path>path" calls down from the component that the first
+   *   one reaches.
+   */
+  private String down(String paths,Down down,Consumer<String> seen)
+  {
+    List<String> results=new ArrayList<String>();
+    for (String path: paths.split(","))
+    {
+      int next=path.indexOf('>');
+      try
+      {
+        results.add
+          (String.valueOf
+            (next<0
+              ?down.call(Path.create(path),"ask",failing)
+              :down.call
+                (Path.create(path.substring(0,next))
+                ,"down"
+                ,path.substring(next+1)
+                )
+            )
+          );
+      }
+      catch (RuntimeException x)
+      { results.add("! "+describe(x));
+      }
+      seen.accept("'");
+    }
+    return String.join("; ",results);
   }
 
   class Items
@@ -201,6 +275,22 @@ public class RoutingFixture
       addPeer(new Items("none",true,new String[] {},new Leaf(null,true)));
       addPeer(new Items(null,true,new String[] {"only"},new Leaf(null,true)));
 
+      CallHandler calls=new CallHandler();
+      calls.callInterface.add
+        ("down"
+        ,(String paths) ->
+          {
+            return down
+              (paths
+              ,(path,verb,argument) -> callDown(state,path,verb,argument)
+              ,this::seen
+              );
+          }
+        );
+      calls.callInterface.add("ask",(String argument) -> null);
+      addHandler(new CallWatch(this::seen));
+      addHandler(calls);
+
       addHandler(new AbstractMessageHandler(InitializeMessage.TYPE)
       {
         @Override
@@ -213,10 +303,18 @@ public class RoutingFixture
         }
       });
     }
+
+    private void seen(String when)
+    { frames.add("service"+when+(state.isNewFrame()?"*":""));
+    }
   }
 
   private final List<String> hits
     =Collections.synchronizedList(new ArrayList<String>());
+  /** The components that handled a call, "*" for a new frame, "'" after it */
+  private final List<String> frames
+    =Collections.synchronizedList(new ArrayList<String>());
+  private String failing="";
   private final CountDownLatch ready=new CountDownLatch(1);
   private final Items ids
     =new Items
@@ -238,6 +336,24 @@ public class RoutingFixture
   /** Call "ask" on a path, the component at another path failing, or all */
   public static String callFailing(String path,String failing)
   { return new RoutingFixture().run(path,failing,null,null);
+  }
+
+  /** Call down along paths from the component at another */
+  public static String down(String from,String paths)
+  { return new RoutingFixture().runDown(from,paths,"");
+  }
+
+  /** The same, the component at a path failing */
+  public static String downFailing(String from,String paths,String failing)
+  { return new RoutingFixture().runDown(from,paths,failing);
+  }
+
+  /** The components that handle the calls when one calls down, in order */
+  public static String downFrames(String from,String paths)
+  {
+    RoutingFixture fixture=new RoutingFixture();
+    fixture.runDown(from,paths,"");
+    return String.join(" ",fixture.frames);
   }
 
   /** Send a multicast message along a path of indices under the service */
@@ -329,6 +445,18 @@ public class RoutingFixture
           { outcome=" ! "+describe(x);
           }
           return String.join(" ",hits)+outcome;
+        }
+      );
+  }
+
+  private String runDown(String from,String paths,String failing)
+  {
+    this.failing=failing;
+    return with
+      (() ->
+        {
+          Object result=app.call(from,"down",paths);
+          return String.join(" ",hits)+" = "+result;
         }
       );
   }

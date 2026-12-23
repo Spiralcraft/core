@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import spiralcraft.app.CallContext;
 import spiralcraft.app.Component;
 import spiralcraft.app.Container;
 import spiralcraft.app.Pipe;
@@ -54,6 +55,7 @@ import spiralcraft.lang.util.LangUtil;
 import spiralcraft.log.ClassLog;
 import spiralcraft.log.Level;
 import spiralcraft.util.ArrayUtil;
+import spiralcraft.util.Path;
 
 /**
  * <p>Basic implementation of a component which uses a set of MessageHandlers
@@ -88,6 +90,7 @@ public class AbstractComponent
       (BeanReflector.<Component>getInstance(getClass()));
   
   protected Focus<?> selfFocus;
+  private CallContext callContext;
   protected boolean acceptsChildren=true;
 
   protected String id;
@@ -259,6 +262,45 @@ public class AbstractComponent
     
   }
   
+  /**
+   * <p>Call a verb on a descendant, from a handler of this component. The
+   *   path starts at the children of this component, and its segments are
+   *   those of Application.call().
+   * </p>
+   *
+   * <p>The call goes straight to the children, in the StateFrame of the
+   *   message being handled: neither this component nor those above it
+   *   handle it, and nothing is refreshed again. A thread that is not
+   *   handling a message uses Application.call().
+   * </p>
+   *
+   * @param myState
+   * @param path
+   * @param verb
+   * @param context
+   * @return The result, or a List of the results if there is a "*" in the path
+   */
+  protected final <Tcontext,Tresult> Tresult callDown
+    (State myState,Path path,String verb,Tcontext context)
+  {
+    if (childContainer==null)
+    {
+      throw new IllegalStateException
+        ("No children to call at "+path+" in "+getClass().getName());
+    }
+    if (callContext==null)
+    { callContext=LangUtil.findInstance(CallContext.class,selfFocus);
+    }
+    return callContext.<Tcontext,Tresult>call
+      (message ->
+        childContainer.relayMessage
+          (new StandardDispatcher(this,myState),message)
+      ,path
+      ,verb
+      ,context
+      );
+  }
+
   /**
    * Register a message type that this component's children can subscribe to
    * 

@@ -83,6 +83,17 @@ public class StandardDispatcher
   
   
   /**
+   * Create a Dispatcher that is at a component which is handling a message,
+   *   to send its children another in the same frame
+   */
+  StandardDispatcher(Component component,State state)
+  {
+    this(true,state.getFrame());
+    this.component=component;
+    this.state=state;
+  }
+
+  /**
    * Create a GenerationContext that refers to its ancestors for the resolution
    *   of dependencies.
    * 

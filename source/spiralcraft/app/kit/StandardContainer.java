@@ -50,7 +50,7 @@ public class StandardContainer
   public static final String ONLY=".";
 
   /** Call path segment for every sibling */
-  public static final String ALL="*";
+  public static final String ALL=CallContext.ALL;
 
   protected Log log;
   protected Component[] children;

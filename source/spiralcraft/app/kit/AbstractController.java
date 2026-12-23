@@ -17,6 +17,7 @@ package spiralcraft.app.kit;
 import spiralcraft.app.Component;
 import spiralcraft.app.Message;
 import spiralcraft.app.State;
+import spiralcraft.util.Path;
 
 /**
  * <p>A Component implementation geared towards managing the relationship
@@ -54,6 +55,16 @@ public abstract class AbstractController<Tstate extends State>
   { this.notify(stateReference.get(),message);
   }
   
+  /**
+   * Call a verb on a descendant, from a handler of this component
+   *
+   * @see AbstractComponent#callDown(State,Path,String,Object)
+   */
+  protected <Tcontext,Tresult> Tresult
+    callDown(Path path,String verb,Tcontext context)
+  { return this.<Tcontext,Tresult>callDown(getState(),path,verb,context);
+  }
+
   protected Tstate getState()
   { return stateReference.get();
   }

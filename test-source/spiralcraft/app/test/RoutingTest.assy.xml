@@ -385,6 +385,168 @@
       </testX>
     </test:Assertion>
 
+    <test:Assertion>
+      <name>call down by id
+      </name>
+      <subjectX>[@t:RoutingFixture].@down("./box","a")
+      </subjectX>
+      <testX>.=="box/a = a"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down by position
+      </name>
+      <subjectX>[@t:RoutingFixture].@down("./box","$1")
+      </subjectX>
+      <testX>.=="box/b = b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down below an item by id
+      </name>
+      <subjectX>[@t:RoutingFixture].@down(".","ids/beta/right/r1")
+      </subjectX>
+      <testX>.=="ids/beta/right/r1 = r1"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down to an item by position
+      </name>
+      <subjectX>[@t:RoutingFixture].@down(".","pos/$1/$0")
+      </subjectX>
+      <testX>.=="pos/$1/$0 = null"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down to the only item
+      </name>
+      <subjectX>[@t:RoutingFixture].@down(".","one/./.")
+      </subjectX>
+      <testX>.=="one/solo/$0 = null"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down from a component in an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@down("./ids/beta/right","r2")
+      </subjectX>
+      <testX>.=="ids/beta/right/r2 = r2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down to every component
+      </name>
+      <subjectX>[@t:RoutingFixture].@down("./box","*")
+      </subjectX>
+      <testX>.=="box/a box/b = [a, b]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down to every item
+      </name>
+      <subjectX>[@t:RoutingFixture].@down(".","ids/*/left")
+      </subjectX>
+      <testX>.=="ids/alpha/left ids/beta/left = [left, left]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down several times
+      </name>
+      <subjectX>[@t:RoutingFixture].@down("./box","a,b,a")
+      </subjectX>
+      <testX>.=="box/a box/b box/a = a; b; a"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down from a component called down to
+      </name>
+      <subjectX>[@t:RoutingFixture].@down(".","ids/alpha/right&gt;r2,box&gt;a")
+      </subjectX>
+      <testX>.=="ids/alpha/right/r2 box/a = r2; a"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down that fails, then one that does not
+      </name>
+      <subjectX>[@t:RoutingFixture].@downFailing("./box","a,b","box/a")
+      </subjectX>
+      <testX>.=="box/a box/b = ! failed box/a; b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down that fails below another
+      </name>
+      <subjectX>[@t:RoutingFixture].@downFailing(".","ids/beta/right&gt;r1,box/b","ids/beta/right/r1")
+      </subjectX>
+      <testX>.=="ids/beta/right/r1 box/b = ! failed ids/beta/right/r1; b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down to every component, all failing
+      </name>
+      <subjectX>[@t:RoutingFixture].@downFailing("./box","*","*")
+      </subjectX>
+      <testX>.=="box/a box/b = ! failed box/a +1"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down to a component not there
+      </name>
+      <subjectX>[@t:RoutingFixture].@down("./box","c,b")
+      </subjectX>
+      <testX>.=="box/b = ! Call path segment 'c' not found among 2; b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down with no children
+      </name>
+      <subjectX>[@t:RoutingFixture].@down("./box/a","x")
+      </subjectX>
+      <testX>.==" = ! No children to call at x in spiralcraft.app.test.RoutingFixture$Leaf"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down is handled once, in one frame
+      </name>
+      <subjectX>[@t:RoutingFixture].@downFrames("./ids/beta/right","r1")
+      </subjectX>
+      <testX>.=="service* ids/beta/right* ids/beta/right/r1* ids/beta/right'*"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down twice refreshes the caller once and the target once
+      </name>
+      <subjectX>[@t:RoutingFixture].@downFrames("./box","a,a")
+      </subjectX>
+      <testX>.=="service* box* box/a* box'* box/a box'*"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call down from a component called down to, handled once each
+      </name>
+      <subjectX>[@t:RoutingFixture].@downFrames(".","box&gt;b")
+      </subjectX>
+      <testX>.=="service* box* box/b* box'* service'*"
+      </testX>
+    </test:Assertion>
+
   </sequence>
 
 </test:TestGroup>

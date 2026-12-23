@@ -22,7 +22,6 @@ import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.net.URI;
 import java.util.Date;
-import java.util.List;
 import java.util.Properties;
 
 import spiralcraft.app.CallContext;
@@ -33,7 +32,6 @@ import spiralcraft.app.PlaceContext;
 import spiralcraft.app.State;
 import spiralcraft.app.StateFrame;
 import spiralcraft.app.kit.SimpleState;
-import spiralcraft.app.kit.StandardContainer;
 import spiralcraft.app.kit.StandardDispatcher;
 import spiralcraft.common.ContextualException;
 import spiralcraft.common.Disposable;
@@ -45,8 +43,6 @@ import spiralcraft.command.AbstractCommandFactory;
 import spiralcraft.command.Command;
 import spiralcraft.command.CommandAdapter;
 import spiralcraft.command.CommandFactory;
-import spiralcraft.command.MultiCall;
-import spiralcraft.command.SimpleCall;
 
 
 import spiralcraft.lang.Focus;
@@ -286,18 +282,16 @@ public class Application
   }
 
   public void call(Path path,CallMessage message)
-  {
-    callContext.pushCall(path);
-    try
-    {
-      new StandardDispatcher(true,new StateFrame())
-        .dispatch(message,this,rootState,null);
-    }
-    finally
-    { callContext.popCall();
-    }
+  { callContext.send(this::dispatch,path,message);
   }
-  
+
+  /** Send a message from the root, in a new frame */
+  private void dispatch(CallMessage message)
+  {
+    new StandardDispatcher(true,new StateFrame())
+      .dispatch(message,this,rootState,null);
+  }
+
   /**
    * Call a verb on the component a path leads to
    *
@@ -318,37 +312,19 @@ public class Application
    *   component that answered, in the order they were reached. All of them
    *   run; if any failed, the first exception is thrown after that.
    * </p>
+   *
+   * <p>The call starts at the root in a new StateFrame, so the components on
+   *   the way refresh. A component that is handling a message calls one
+   *   under it with callDown() instead.
+   * </p>
    */
   public <Tcontext,Tresult> Tresult
     call(Path path,String verb,Tcontext context)
   {
-    if (path.containsElement(StandardContainer.ALL))
-    {
-      @SuppressWarnings("unchecked")
-      Tresult results=(Tresult) callAll(path,verb,context);
-      return results;
-    }
-    SimpleCall<Tcontext,Tresult> call
-      =new SimpleCall<Tcontext,Tresult>(verb,context);
-    call(path,new CallMessage(call));
-    if (call.getException()!=null)
-    { throw new RuntimeException(call.getException());
-    }
-    return call.getResult();
+    return callContext.<Tcontext,Tresult>call
+      (this::dispatch,path,verb,context);
   }
-  
-  private <Tcontext> List<Object>
-    callAll(Path path,String verb,Tcontext context)
-  {
-    MultiCall<Tcontext,Object> call
-      =new MultiCall<Tcontext,Object>(verb,context);
-    call(path,new CallMessage(call));
-    if (call.getException()!=null)
-    { throw new RuntimeException(call.getException());
-    }
-    return call.getResults();
-  }
-  
+
   private void loadProperties()
   {
     for (URI uri: propertySearchURIs)
