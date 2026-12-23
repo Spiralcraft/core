@@ -37,6 +37,7 @@ public class ExpansionState<C,T>
   private boolean valid;
   private State parent;
   private Sequence<Integer> path;
+  private Sequence<String> idPath;
   private HashMap<String,MementoState> childIdMap;
   
   public ExpansionState(int grandchildCount,String localId)
@@ -55,6 +56,15 @@ public class ExpansionState<C,T>
     }
     this.parent=parent;
     this.path=path;
+    
+    if (path.isEmpty())
+    { this.idPath=State.EMPTY_ID_PATH;
+    }
+    else
+    {
+      String id=(localId!=null)?localId:String.valueOf(path.getLast());
+      this.idPath=parent.getIdPath().concat(new String[] {id});
+    }    
   }
    
 //  @Override
@@ -71,6 +81,24 @@ public class ExpansionState<C,T>
   { return path;
   }
   
+  public Sequence<String> getIdPath()
+  { 
+    
+    if (idPath==null)
+    { 
+      State parent=getParent();
+      if (parent==null)
+      { idPath=State.EMPTY_ID_PATH;
+      }
+      else
+      { 
+        String id=(localId!=null)?localId:"$"+String.valueOf(path.getLast());
+        idPath=parent.getIdPath().concat(new String[] {id});
+      }
+    }
+      
+    return idPath;
+  }
 
   public void invalidate()
   { this.valid=false;

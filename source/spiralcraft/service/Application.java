@@ -307,6 +307,18 @@ public class Application
     return call.getResult();
   }
   
+  public <Tcontext,Tresult> Tresult 
+    call(Path path,String verb,Tcontext context)
+  {
+    SimpleCall<Tcontext,Tresult> call
+      =new SimpleCall<Tcontext,Tresult>(verb,context);
+    call(path,new CallMessage(call));
+    if (call.getException()!=null)
+    { throw new RuntimeException(call.getException());
+    }
+    return call.getResult();
+  }
+  
   private void loadProperties()
   {
     for (URI uri: propertySearchURIs)

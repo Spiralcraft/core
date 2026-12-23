@@ -237,7 +237,10 @@ public class StandardContainer
       String key=callContext.getNextSegment();
       if (key!=null)
       { 
-        Integer id=idMap.get(key);
+        Integer id=(idMap!=null)?idMap.get(key):null;
+        if (id==null && key.startsWith("$"))
+        { id=Integer.valueOf(key.substring(1));
+        }
         if (id==null)
         { 
           throw new RuntimeException

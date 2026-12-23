@@ -25,6 +25,7 @@ public class SimpleState
   private State parent;
   private final State[] children;
   private Sequence<Integer> path;
+  private Sequence<String> idPath;
   private final String localId;
   private boolean frameChanged;
   private StateFrame lastFrame;
@@ -67,6 +68,24 @@ public class SimpleState
   { return path;
   }
   
+  public Sequence<String> getIdPath()
+  { 
+    
+    if (idPath==null)
+    { 
+      State parent=getParent();
+      if (parent==null)
+      { idPath=State.EMPTY_ID_PATH;
+      }
+      else
+      { 
+        String id=(localId!=null)?localId:"$"+String.valueOf(path.getLast());
+        idPath=parent.getIdPath().concat(new String[] {id});
+      }
+    }
+      
+    return idPath;
+  }
 
 //  
 //  /**

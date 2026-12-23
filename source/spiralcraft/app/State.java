@@ -71,12 +71,20 @@ import spiralcraft.util.Sequence;
 public interface State
 {
 
+  static final Sequence<String> EMPTY_ID_PATH=new Sequence<>(new String[0]);
+
   /**
    * 
-   * @return The path from the root of the State tree to this state
+   * @return The path of indices from the root of the State tree to this state
    */
   Sequence<Integer> getPath();  
   
+
+  /**
+   * 
+   * @return The path of identifiers from the root of the State tree to this state
+   */
+  Sequence<String> getIdPath();  
  
   /**
    * 

@@ -16,12 +16,14 @@ package spiralcraft.app.kit;
 
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import spiralcraft.app.Component;
 import spiralcraft.app.Container;
@@ -64,12 +66,14 @@ import spiralcraft.util.ArrayUtil;
 public class AbstractComponent
   implements Component,Parent,Declarable
 {
+
+  
   protected final ClassLog log=ClassLog.getInstance(getClass());
   protected Level logLevel=ClassLog.getInitialDebugLevel(getClass(),Level.INFO);
   protected Level normalLogLevel=logLevel;
   
   protected MessageHandlerChain handler;
-  protected Constructor<? extends State> stateConstructor;
+  protected Supplier<? extends State> stateConstructor;
   
   private MessageHandler[] messageHandlers;
   private Context[] outerContexts;
@@ -105,8 +109,7 @@ public class AbstractComponent
   protected boolean createEmptyContainer;
   
   protected Scaffold<?> scaffold;
-  
-  
+
   @Override
   public void setParent(Parent parent)
   { this.parent=parent;
@@ -572,10 +575,7 @@ public class AbstractComponent
         if (logLevel.isFine())
         { log.fine("Constructing state using "+stateConstructor);
         }
-        return stateConstructor.newInstance
-          ( new Object[] 
-              {childContainer!=null?childContainer.getChildCount():-1,id} 
-          );
+        return stateConstructor.get();
       }
       catch (Exception x)
       { 
@@ -651,18 +651,36 @@ public class AbstractComponent
   {
     bindContextuals(focusChain,parentContextuals);
 
-    try
+    if (stateConstructor==null)
     {
-      stateConstructor
-        =getStateClass().getConstructor
-          (new Class<?>[] {Integer.TYPE,String.class});
+      try
+      {
+        final Constructor<? extends State> constructor=getStateClass().getConstructor
+            (new Class<?>[] {Integer.TYPE,String.class});
+        stateConstructor=() ->
+        {
+          try
+          {
+            return constructor.newInstance
+                (new Object[] 
+                    {childContainer!=null?childContainer.getChildCount():-1,id} 
+                );
+          }
+          catch (IllegalAccessException 
+                | InvocationTargetException 
+                | InstantiationException 
+                x)
+          { throw new IllegalStateException(x);
+          }
+        };
+      }
+      catch (NoSuchMethodException x)
+      {   
+        log.log(Level.WARNING,
+          "State constructor (int, String) not found for "
+              +getStateClass().getName());
+      }    
     }
-    catch (NoSuchMethodException x)
-    {  
-      log.log(Level.WARNING,
-        "State constructor (int, String) not found for "
-          +getStateClass().getName(),x);
-    }    
     
     Focus<?> parentContext=focusChain;
     if (selfFocus==null)
