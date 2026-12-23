@@ -28,6 +28,8 @@
           </URI>
           <URI>app/kit/AbstractComponent.java
           </URI>
+          <URI>app/kit/AbstractController.java
+          </URI>
           <URI>app/kit/ExpansionContainer.java
           </URI>
           <URI>app/kit/ExpansionState.java
@@ -39,6 +41,8 @@
           <URI>app/kit/StandardDispatcher.java
           </URI>
           <URI>app/kit/SimpleMessageHandler.java
+          </URI>
+          <URI>app/CallContext.java
           </URI>
           <URI>app/State.java
           </URI>
