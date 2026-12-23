@@ -24,13 +24,25 @@
         </path>
         
         <resources>
+          <URI>app/components/Polyview.java
+          </URI>
           <URI>app/kit/AbstractComponent.java
           </URI>
+          <URI>app/kit/ExpansionState.java
+          </URI>
+          <URI>app/kit/SimpleState.java
+          </URI>
+          <URI>app/kit/StandardContainer.java
+          </URI>
           <URI>app/kit/SimpleMessageHandler.java
+          </URI>
+          <URI>app/State.java
           </URI>
           <URI>command/CallInterface.java
           </URI>
           <URI>command/FunctionCommandFactory.java
+          </URI>
+          <URI>service/Application.java
           </URI>
         </resources>
 
