@@ -142,9 +142,11 @@ public class StandardDispatcher
     ,Sequence<Integer> path
     )
   { 
-    State lastState=state;
-    Component lastComponent=component;
+    State lastState=this.state;
+    Component lastComponent=this.component;
     LinkedList<Integer> lastCrumbtrail=crumbtrail;
+    LinkedList<Integer> lastPath=this.path;
+    LinkedList<Integer> lastReversePath=this.reversePath;
     if (!message.isOutOfBand())
     { state.enterFrame(currentFrame);
     }
@@ -154,10 +156,10 @@ public class StandardDispatcher
       this.state=state;
       this.component=component;
       this.crumbtrail=new LinkedList<Integer>();
+      this.path=new LinkedList<Integer>();
+      this.reversePath=new LinkedList<Integer>();
       if (path!=null)
       {
-        this.path=new LinkedList<Integer>();
-        this.reversePath.clear();
         for (Integer val:path)
         { this.path.add(val);
         }
@@ -173,6 +175,8 @@ public class StandardDispatcher
       this.state=lastState;
       this.component=lastComponent;
       this.crumbtrail=lastCrumbtrail;
+      this.path=lastPath;
+      this.reversePath=lastReversePath;
     }
   }
   
@@ -289,8 +293,8 @@ public class StandardDispatcher
       }
       this.state=this.state.getParent();
     }
-    if (reversePath!=null && !reversePath.isEmpty())
-    { path.add(reversePath.removeFirst());
+    if (reversePath.size()>crumbtrail.size())
+    { path.addFirst(reversePath.removeLast());
     }
   }
   

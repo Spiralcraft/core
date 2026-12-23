@@ -18,13 +18,13 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 
-import spiralcraft.app.CallMessage;
 import spiralcraft.app.Component;
 import spiralcraft.app.Dispatcher;
 import spiralcraft.app.DisposeMessage;
 import spiralcraft.app.InitializeMessage;
 import spiralcraft.app.Message;
 import spiralcraft.app.Parent;
+import spiralcraft.app.State;
 import spiralcraft.common.ContextualException;
 import spiralcraft.lang.BindException;
 import spiralcraft.lang.Binding;
@@ -217,12 +217,8 @@ public class ExpansionContainer<C,T>
             }
             if (initializeContent)
             { 
-              routeOutboundMessage
-                (dispatcher
-                ,DisposeMessage.INSTANCE
-                ,existingChild.getPath().getLast()
-                ,false
-                );
+              valueChannel.set(existingChild.getValue());
+              dispatchToItem(dispatcher,DisposeMessage.INSTANCE,existingChild);
             }
             
             state.unmapChild(existingChild);
@@ -238,7 +234,7 @@ public class ExpansionContainer<C,T>
       
       
       
-      Iteration iter=new Iteration();
+      Iteration iter=new Iteration(callSegment(message),newData.size());
       iterationLocal.push(iter);
       try
       {
@@ -254,6 +250,7 @@ public class ExpansionContainer<C,T>
         }
         state.trim(iter.index);
         state.setValid(true);
+        checkFound(iter);
 
         if (logLevel.isDebug())
         { log.log(Level.DEBUG,"refreshed "+iter.index+" elements");
@@ -292,18 +289,16 @@ public class ExpansionContainer<C,T>
       if (logLevel.isFine())
       { log.log(Level.FINE,"Refreshing "+childVal);
       }
+      String id=(idX!=null?idX.get():"$"+iter.index);
       if (state!=null)
       { 
-        String id=(idX!=null?idX.get():Integer.toString(iter.index));
         ExpansionState<C,T>.MementoState childState=state.findChild(id);
 
         if (childState==null)
         { 
-          state.createChild(iter.index,childVal,id);
+          childState=state.createChild(iter.index,childVal,id);
           if (initializeContent && message.getType()!=InitializeMessage.TYPE)
-          { 
-            routeOutboundMessage
-              (dispatcher,InitializeMessage.INSTANCE,iter.index,false);
+          { dispatchToItem(dispatcher,InitializeMessage.INSTANCE,childState);
           }
         }
         else
@@ -312,21 +307,8 @@ public class ExpansionContainer<C,T>
       }
       
       
-      boolean callPath=false;
-      if ( (path==null && message.isMulticast())
-            || (path!=null && path==iter.index)
-            || (message.getType()==CallMessage.TYPE
-                && (callPath=isCallPath(dispatcher,iter.index))
-               )
-            || (subscribedTypes!=null 
-                 && subscribedTypes.contains(message.getType())
-               )
-           )
-          
-      {
-    
-      
-        routeOutboundMessage(dispatcher,message,iter.index,callPath);
+      if (isRouted(message,path,iter,id))
+      { routeItem(dispatcher,message,iter);
       }
     }
     finally
@@ -351,7 +333,8 @@ public class ExpansionContainer<C,T>
     )
   { 
     collectionLocal.push(state.getCollection());
-    Iteration iter=new Iteration();
+    Iteration iter
+      =new Iteration(callSegment(message),state.getChildren().size());
     iterationLocal.push(iter);
     try
     {
@@ -366,6 +349,7 @@ public class ExpansionContainer<C,T>
       while (cursor.hasNext())
       { messageRetraverseChild(dispatcher,message,cursor,iter,path);
       }
+      checkFound(iter);
       
       if (logLevel.isDebug())
       { log.log(Level.DEBUG,"retraversed "+iter.index+" elements");
@@ -378,36 +362,31 @@ public class ExpansionContainer<C,T>
     }
   }
   
-  private boolean isCallPath(Dispatcher dispatcher,int index)
+  /**
+   * Whether an item is on the message's way: the item its path names, or,
+   *   when the path ends at this component, every item if the message is
+   *   multicast or a child subscribes to its type
+   */
+  private boolean isRouted
+    (Message message,Integer path,Iteration iter,String id)
   {
-    if (callContext!=null)
-    { 
-      String key=callContext.getNextSegment();
-      if (key!=null)
-      { 
-        if (idX!=null)
-        { return key.equals(idX.get());
-        }
-        else
-        { return key.equals(Integer.toString(index));
-        }
-      }
-      else
-      { 
-        if (logLevel.isFine())
-        { log.log(Level.FINE,"Path segment for call is null");
-        }
-      }
+    if (path!=null)
+    { return path==iter.index;
     }
-    else
-    { 
-      if (logLevel.isFine())
-      { log.log(Level.FINE,"No callContext for call");
-      }
+    if (iter.segment!=null)
+    {
+      return iter.segment.equals(ALL)
+        || (iter.position!=null
+            ?iter.position==iter.index
+            :iter.segment.equals(id)
+           );
     }
-    return false;
+    return message.isMulticast()
+      || (subscribedTypes!=null
+          && subscribedTypes.contains(message.getType())
+         );
   }
-  
+
   private void messageRetraverseChild
     (Dispatcher dispatcher
     ,Message message
@@ -423,16 +402,7 @@ public class ExpansionContainer<C,T>
       
     ValueState<T> childState=cursor.next();
     iter.hasNext=cursor.hasNext();
-    boolean callPath=false;
-    if ( (path==null && message.isMulticast())
-          || (path!=null && path==iter.index )
-          || (message.getType()==CallMessage.TYPE
-              && (callPath=isCallPath(dispatcher,iter.index))
-             )
-          || (subscribedTypes!=null 
-               && subscribedTypes.contains(message.getType())
-             )
-         )
+    if (isRouted(message,path,iter,childState.getLocalId()))
     {
       pushElement
         (lastVal
@@ -443,7 +413,7 @@ public class ExpansionContainer<C,T>
         );
       
       try
-      { routeOutboundMessage(dispatcher,message,iter.index,callPath);
+      { routeItem(dispatcher,message,iter);
       }
       finally
       { popElement();
@@ -452,17 +422,20 @@ public class ExpansionContainer<C,T>
     iter.index++;    
   }
   
-  private void routeOutboundMessage
-    (Dispatcher dispatcher,Message message,int index,boolean call)
+  /**
+   * Take the item's segment, then relay to its children as any container
+   */
+  private void routeItem
+    (Dispatcher dispatcher,Message message,Iteration iter)
   {
-    dispatcher.descend(index,message.isOutOfBand());  
+    boolean call=iter.segment!=null;
+    iter.found=true;
+    dispatcher.descend(iter.index,message.isOutOfBand());
     if (call)
     { callContext.descend();
     }
     try
-    {
-      // Run handlers for each element
-      messageChildren(dispatcher,message);
+    { super.relayMessage(dispatcher,message);
     }
     finally
     { 
@@ -472,23 +445,36 @@ public class ExpansionContainer<C,T>
       dispatcher.ascend(message.isOutOfBand());
     }
   }
-  
-  protected void messageChild(
-    Dispatcher dispatcher,
-    int index,
-    Message message)
-  { dispatcher.relayMessage(children[index],index,message);
-  }
 
-  protected void messageChildren(
-    Dispatcher dispatcher,
-    Message message)
+  /**
+   * Send a message about the item itself to its children, apart from the
+   *   path of the message being relayed
+   */
+  private void dispatchToItem
+    (Dispatcher dispatcher
+    ,Message message
+    ,ExpansionState<C,T>.MementoState item
+    )
   {
-    for (int index=0;index<children.length;index++)
-    { dispatcher.relayMessage(children[index],index,message);
+    for (int i=0;i<children.length;i++)
+    {
+      State childState=item.getChild(i);
+      if (childState==null)
+      {
+        childState=children[i].createState();
+        item.setChild(i,childState);
+      }
+      dispatcher.dispatch(message,children[i],childState,null);
     }
   }
-  
+
+  private void checkFound(Iteration iter)
+  {
+    if (iter.segment!=null && !iter.found && !iter.segment.equals(ALL))
+    { throw segmentNotFound(iter.segment,iter.count);
+    }
+  }
+
   private void pushElement(T lastVal,T val,T nextVal)
   {
     lookbehindChannel.push(lastVal);
@@ -569,6 +555,17 @@ public class ExpansionContainer<C,T>
   {
     public int index;
     public boolean hasNext;
+    public final String segment;
+    public final Integer position;
+    public final int count;
+    public boolean found;
+
+    Iteration(String segment,int count)
+    {
+      this.segment=segment;
+      this.count=count;
+      this.position=segment!=null?position(segment,count):null;
+    }
     
   }
   

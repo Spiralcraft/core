@@ -46,6 +46,12 @@ public class StandardContainer
 
 
   
+  /** Call path segment for the only sibling, an error if there are more */
+  public static final String ONLY=".";
+
+  /** Call path segment for every sibling */
+  public static final String ALL="*";
+
   protected Log log;
   protected Component[] children;
   protected Level logLevel=Level.INFO;
@@ -223,49 +229,73 @@ public class StandardContainer
   }
 
  
+  protected RuntimeException segmentNotFound(String key,int count)
+  {
+    return new RuntimeException
+      (new ContextualException
+        ("Call path segment '"+key+"' not found among "+count
+        ,parent.asComponent().getDeclarationInfo()
+        )
+      );
+  }
+
   /**
-   * Resolve the state index that corresponds to the next path element in the
-   *   call path.
-   * 
-   * @param dispatcher
-   * @return
+   * The next segment of the path of a call, or null if the message is not a
+   *   call or its path ends here
    */
-  protected Integer resolveCallIndex(Dispatcher dispatcher)
-  { 
-    if (callContext!=null)
-    { 
-      String key=callContext.getNextSegment();
-      if (key!=null)
-      { 
-        Integer id=(idMap!=null)?idMap.get(key):null;
-        if (id==null && key.startsWith("$"))
-        { id=Integer.valueOf(key.substring(1));
-        }
-        if (id==null)
-        { 
-          throw new RuntimeException
-            (new ContextualException
-              ("Call path segment '"+key+"' not found"
-              ,parent.asComponent().getDeclarationInfo()
-              )
-            );
-        }
-        return id;
-      }
-      else
-      { 
-        if (logLevel.isFine())
-        { log.log(Level.FINE,"Path segment for call is null");
-        }
-      }
+  protected final String callSegment(Message message)
+  {
+    return message.getType()==CallMessage.TYPE && callContext!=null
+      ?callContext.getNextSegment()
+      :null;
+  }
+
+  /**
+   * The position a call path segment stands for among a number of siblings:
+   *   "$n" for the n'th, "." for the only one
+   *
+   * @return The position, -1 if there is none, or null if the segment is an
+   *   id
+   */
+  protected static final Integer position(String segment,int count)
+  {
+    if (segment.equals(ONLY))
+    { return count==1?0:-1;
     }
-    else
-    { 
-      if (logLevel.isFine())
-      { log.log(Level.FINE,"No callContext for call");
-      }
+    if (!segment.startsWith("$"))
+    { return null;
     }
-    return null;
+    try
+    {
+      int index=Integer.parseInt(segment.substring(1));
+      return index<count?index:-1;
+    }
+    catch (NumberFormatException x)
+    { return -1;
+    }
+  }
+
+  private int resolveCallIndex(String segment)
+  {
+    Integer index=position(segment,children.length);
+    if (index==null && idMap!=null)
+    { index=idMap.get(segment);
+    }
+    if (index==null || index<0)
+    { throw segmentNotFound(segment,children.length);
+    }
+    return index;
+  }
+
+  private void relayCall(Dispatcher dispatcher,Message message,int index)
+  {
+    callContext.descend();
+    try
+    { dispatcher.relayMessage(children[index],index,message);
+    }
+    finally
+    { callContext.ascend();
+    }
   }
   
   /**
@@ -288,6 +318,7 @@ public class StandardContainer
   { 
     if (children!=null)
     {
+      String segment;
       Integer index=dispatcher.getNextRoute();
       if (index!=null)
       { 
@@ -297,22 +328,17 @@ public class StandardContainer
         
         dispatcher.relayMessage(children[index],index,message);
       }
-      else if (message.getType()==CallMessage.TYPE 
-               && (index=resolveCallIndex(dispatcher))!=null
-              )
-      { 
-        if (logLevel.isFine())
-        { log.log(Level.FINE,"Relaying Call "+message+" to child #"+index);
+      else if ( (segment=callSegment(message))!=null)
+      {
+        if (segment.equals(ALL))
+        {
+          for (int i=0;i<children.length;i++)
+          { relayCall(dispatcher,message,i);
+          }
         }
-        
-        callContext.descend();
-        try
-        { dispatcher.relayMessage(children[index],index,message);
+        else
+        { relayCall(dispatcher,message,resolveCallIndex(segment));
         }
-        finally
-        { callContext.ascend();
-        }
-        
       }
       else if (message.isMulticast())
       { 

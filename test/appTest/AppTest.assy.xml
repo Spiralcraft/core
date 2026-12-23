@@ -32,7 +32,7 @@
             <task:Sequence>
               <scenarios>
                 <task:Eval>
-                  <x>[service:Application].call("timers/1","start",null)
+                  <x>[service:Application].call("timers/$1/.","start",null)
                   </x>
                 </task:Eval>
                 <task:Eval>
@@ -40,7 +40,7 @@
                   </x>
                 </task:Eval>
                 <task:Eval>
-                  <x>[service:Application].call("timers/1","stop",null)
+                  <x>[service:Application].call("timers/$1/.","stop",null)
                   </x>
                 </task:Eval>
               

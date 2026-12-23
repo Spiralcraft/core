@@ -22,6 +22,7 @@ import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.net.URI;
 import java.util.Date;
+import java.util.List;
 import java.util.Properties;
 
 import spiralcraft.app.CallContext;
@@ -32,6 +33,7 @@ import spiralcraft.app.PlaceContext;
 import spiralcraft.app.State;
 import spiralcraft.app.StateFrame;
 import spiralcraft.app.kit.SimpleState;
+import spiralcraft.app.kit.StandardContainer;
 import spiralcraft.app.kit.StandardDispatcher;
 import spiralcraft.common.ContextualException;
 import spiralcraft.common.Disposable;
@@ -43,6 +45,7 @@ import spiralcraft.command.AbstractCommandFactory;
 import spiralcraft.command.Command;
 import spiralcraft.command.CommandAdapter;
 import spiralcraft.command.CommandFactory;
+import spiralcraft.command.MultiCall;
 import spiralcraft.command.SimpleCall;
 
 
@@ -295,21 +298,36 @@ public class Application
     }
   }
   
+  /**
+   * Call a verb on the component a path leads to
+   *
+   * @see #call(Path,String,Object)
+   */
   public <Tcontext,Tresult> Tresult 
     call(String path,String verb,Tcontext context)
-  {
-    SimpleCall<Tcontext,Tresult> call
-      =new SimpleCall<Tcontext,Tresult>(verb,context);
-    call(Path.create(path),new CallMessage(call));
-    if (call.getException()!=null)
-    { throw new RuntimeException(call.getException());
-    }
-    return call.getResult();
+  { return this.<Tcontext,Tresult>call(Path.create(path),verb,context);
   }
-  
-  public <Tcontext,Tresult> Tresult 
+
+  /**
+   * <p>Call a verb on the component a path leads to. A segment of the path is
+   *   the id of a component or of an item of an expansion, "$n" for the n'th
+   *   of its siblings, "." for the only one, or "*" for all of them.
+   * </p>
+   *
+   * <p>With a "*" in the path the result is a List of the results of every
+   *   component that answered, in the order they were reached. All of them
+   *   run; if any failed, the first exception is thrown after that.
+   * </p>
+   */
+  public <Tcontext,Tresult> Tresult
     call(Path path,String verb,Tcontext context)
   {
+    if (path.containsElement(StandardContainer.ALL))
+    {
+      @SuppressWarnings("unchecked")
+      Tresult results=(Tresult) callAll(path,verb,context);
+      return results;
+    }
     SimpleCall<Tcontext,Tresult> call
       =new SimpleCall<Tcontext,Tresult>(verb,context);
     call(path,new CallMessage(call));
@@ -317,6 +335,18 @@ public class Application
     { throw new RuntimeException(call.getException());
     }
     return call.getResult();
+  }
+  
+  private <Tcontext> List<Object>
+    callAll(Path path,String verb,Tcontext context)
+  {
+    MultiCall<Tcontext,Object> call
+      =new MultiCall<Tcontext,Object>(verb,context);
+    call(path,new CallMessage(call));
+    if (call.getException()!=null)
+    { throw new RuntimeException(call.getException());
+    }
+    return call.getResults();
   }
   
   private void loadProperties()

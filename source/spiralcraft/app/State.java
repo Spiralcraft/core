@@ -81,10 +81,24 @@ public interface State
   
 
   /**
+   *
+   * The path a call takes to this state from the root of the State tree: the
+   *   id of each state on the way, or "$n", its index, where it has none.
+   *   Computed at each call here; a state asked for it often should keep it,
+   *   as SimpleState does.
    * 
    * @return The path of identifiers from the root of the State tree to this state
    */
-  Sequence<String> getIdPath();  
+  default Sequence<String> getIdPath()
+  {
+    State parent=getParent();
+    if (parent==null)
+    { return EMPTY_ID_PATH;
+    }
+    String id=getLocalId();
+    return parent.getIdPath().concat
+      (new String[] {id!=null?id:"$"+getPath().getLast()});
+  }
  
   /**
    * 

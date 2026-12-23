@@ -57,14 +57,6 @@ public class ExpansionState<C,T>
     this.parent=parent;
     this.path=path;
     
-    if (path.isEmpty())
-    { this.idPath=State.EMPTY_ID_PATH;
-    }
-    else
-    {
-      String id=(localId!=null)?localId:String.valueOf(path.getLast());
-      this.idPath=parent.getIdPath().concat(new String[] {id});
-    }    
   }
    
 //  @Override
@@ -144,7 +136,7 @@ public class ExpansionState<C,T>
   }
     
   public void trim(int index)
-  { children=children.subList(0,index);
+  { children.subList(index,children.size()).clear();
   }
     
   public MementoState createChild(int index,T childData,String childKey)
@@ -163,7 +155,7 @@ public class ExpansionState<C,T>
   
   void moveChild(int index,MementoState child)
   {
-    Sequence<Integer> newPath=path.concat(new Integer[index]);      
+    Sequence<Integer> newPath=path.concat(new Integer[] {index});
     child.link(this,newPath);
       
     int i=children.size()-index;

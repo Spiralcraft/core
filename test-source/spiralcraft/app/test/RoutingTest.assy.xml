@@ -1,0 +1,390 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/"
+  >
+  <name>spiralcraft.app.test.routing
+  </name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>component by id
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./box/b")
+      </subjectX>
+      <testX>.=="box/b = b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>component by position
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./box/$1")
+      </subjectX>
+      <testX>.=="box/b = b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>component without an id
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./$1")
+      </subjectX>
+      <testX>.=="$1 = null"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the only component
+      </name>
+      <subjectX>[@t:RoutingFixture].@call(".")
+      </subjectX>
+      <testX>.==" = null"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the only component of several
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./box/.")
+      </subjectX>
+      <testX>.==" ! Call path segment '.' not found among 2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>every component
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./box/*")
+      </subjectX>
+      <testX>.=="box/a box/b = [a, b]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>component not there
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./box/c")
+      </subjectX>
+      <testX>.==" ! Call path segment 'c' not found among 2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>position out of range
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./box/$2")
+      </subjectX>
+      <testX>.==" ! Call path segment '$2' not found among 2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>position malformed
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./box/$b")
+      </subjectX>
+      <testX>.==" ! Call path segment '$b' not found among 2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>item by id
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./ids/beta/left")
+      </subjectX>
+      <testX>.=="ids/beta/left = left"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>item by position
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./ids/$1/left")
+      </subjectX>
+      <testX>.=="ids/beta/left = left"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>below a component of an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./ids/beta/right/r2")
+      </subjectX>
+      <testX>.=="ids/beta/right/r2 = r2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>item without an id
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./pos/$1/.")
+      </subjectX>
+      <testX>.=="pos/$1/$0 = null"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>bare number is an id
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./pos/1/.")
+      </subjectX>
+      <testX>.==" ! Call path segment '1' not found among 2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the only item
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./one/./.")
+      </subjectX>
+      <testX>.=="one/solo/$0 = null"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the only item of several
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./ids/./left")
+      </subjectX>
+      <testX>.==" ! Call path segment '.' not found among 2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the only item of none
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./none/./.")
+      </subjectX>
+      <testX>.==" ! Call path segment '.' not found among 0"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>every item
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./ids/*/left")
+      </subjectX>
+      <testX>.=="ids/alpha/left ids/beta/left = [left, left]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>every item of none
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./none/*/.")
+      </subjectX>
+      <testX>.==" = []"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>every item of one
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./one/*/.")
+      </subjectX>
+      <testX>.=="one/solo/$0 = [null]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>item not there
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./ids/gamma/left")
+      </subjectX>
+      <testX>.==" ! Call path segment 'gamma' not found among 2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call ending at an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@call("./ids/beta")
+      </subjectX>
+      <testX>.==" = null"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one of every item fails
+      </name>
+      <subjectX>[@t:RoutingFixture].@callFailing("./ids/*/left","ids/alpha/left")
+      </subjectX>
+      <testX>.=="ids/alpha/left ids/beta/left ! failed ids/alpha/left"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>every item fails
+      </name>
+      <subjectX>[@t:RoutingFixture].@callFailing("./ids/*/left","*")
+      </subjectX>
+      <testX>.=="ids/alpha/left ids/beta/left ! failed ids/alpha/left +1"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>multicast to a component
+      </name>
+      <subjectX>[@t:RoutingFixture].@multicast("0")
+      </subjectX>
+      <testX>.=="box box/a box/b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>multicast to an expansion
+      </name>
+      <subjectX>[@t:RoutingFixture].@multicast("3")
+      </subjectX>
+      <testX>.=="ids/alpha/left ids/alpha/right ids/alpha/right/r1 ids/alpha/right/r2 ids/beta/left ids/beta/right ids/beta/right/r1 ids/beta/right/r2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>multicast to an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@multicast("3.1")
+      </subjectX>
+      <testX>.=="ids/beta/left ids/beta/right ids/beta/right/r1 ids/beta/right/r2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>multicast below an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@multicast("3.1.1")
+      </subjectX>
+      <testX>.=="ids/beta/right ids/beta/right/r1 ids/beta/right/r2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>subscription below a component
+      </name>
+      <subjectX>[@t:RoutingFixture].@single("0")
+      </subjectX>
+      <testX>.=="box box/b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>subscription below an expansion
+      </name>
+      <subjectX>[@t:RoutingFixture].@single("3")
+      </subjectX>
+      <testX>.=="ids/alpha/right ids/beta/right"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>subscription below an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@single("3.1")
+      </subjectX>
+      <testX>.=="ids/beta/right"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>message to a component of an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@single("3.1.0")
+      </subjectX>
+      <testX>.=="ids/beta/left"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>message below a component of an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@single("3.1.1.1")
+      </subjectX>
+      <testX>.=="ids/beta/right/r2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call while an item is replaced
+      </name>
+      <subjectX>[@t:RoutingFixture].@callAfter("gamma,beta","./ids/beta/left")
+      </subjectX>
+      <testX>.=="dispose:alpha dispose:alpha init:gamma init:gamma ids/beta/left = left"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>message while an item is replaced
+      </name>
+      <subjectX>[@t:RoutingFixture].@singleAfter("gamma,beta","3.1.0")
+      </subjectX>
+      <testX>.=="dispose:alpha dispose:alpha init:gamma init:gamma ids/beta/left"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>call while an item moves
+      </name>
+      <subjectX>[@t:RoutingFixture].@callAfter("beta","./ids/beta/left")
+      </subjectX>
+      <testX>.=="dispose:alpha dispose:alpha ids/beta/left = left"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>id path of a component
+      </name>
+      <subjectX>[@t:RoutingFixture].@idPath("0.1")
+      </subjectX>
+      <testX>.=="$0/box/b -&gt; [box/b]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>id path without an id
+      </name>
+      <subjectX>[@t:RoutingFixture].@idPath("1")
+      </subjectX>
+      <testX>.=="$0/$1 -&gt; [$1]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>id path below an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@idPath("3.1.1.0")
+      </subjectX>
+      <testX>.=="$0/ids/beta/right/r1 -&gt; [ids/beta/right/r1]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>id path below an item without an id
+      </name>
+      <subjectX>[@t:RoutingFixture].@idPath("2.1.0")
+      </subjectX>
+      <testX>.=="$0/pos/$1/$0 -&gt; [pos/$1/$0]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>id path of an expansion without an id
+      </name>
+      <subjectX>[@t:RoutingFixture].@idPath("6.0.0")
+      </subjectX>
+      <testX>.=="$0/$6/only/$0 -&gt; [$6/only/$0]"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>index path below an item
+      </name>
+      <subjectX>[@t:RoutingFixture].@indexPath("3.1.1.0")
+      </subjectX>
+      <testX>.=="0.3.1.1.0"
+      </testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

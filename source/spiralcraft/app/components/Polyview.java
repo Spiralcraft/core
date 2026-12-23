@@ -202,10 +202,4 @@ class PolyState<T>
     return false;
   }
 
-  @Override
-  public Sequence<String> getIdPath()
-  {
-    // TODO Auto-generated method stub
-    return null;
-  }
 }
