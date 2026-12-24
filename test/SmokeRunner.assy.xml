@@ -82,6 +82,9 @@
         <langtest:LangTest
           xmlns:langtest="class:/spiralcraft/lang/test/"
         />
+        <langtest:BindingTest
+          xmlns:langtest="class:/spiralcraft/lang/test/"
+        />
         
         <utiltest:UtilTest
           xmlns:utiltest="class:/spiralcraft/util/test/"

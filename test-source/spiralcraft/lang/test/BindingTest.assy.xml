@@ -1,0 +1,125 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/lang/test/"
+  >
+  <name>spiralcraft.lang.test.binding
+  </name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>required type: a result of the type
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("[@:class:/java/lang/String].(\"a\")"
+        ,"[@:class:/java/lang/String]")
+      </subjectX>
+      <testX>.=="bound a"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: a result of a subtype
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("[@:class:/java/util/ArrayList].()"
+        ,"[@:class:/java/util/List]")
+      </subjectX>
+      <testX>.=="bound []"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: a data object of a subtype
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("[@:class:/spiralcraft/data/test/example/IntegerNode].()"
+        ,"[@:class:/spiralcraft/data/test/example/Node]")
+      </subjectX>
+      <testX>.startsWith("bound ")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: null is of any type
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("null"
+        ,"[@:class:/spiralcraft/data/test/example/Node]")
+      </subjectX>
+      <testX>.=="bound null"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: an object of another data type
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("[@:class:/spiralcraft/data/test/example/Customer].()"
+        ,"[@:class:/spiralcraft/data/test/example/Node]")
+      </subjectX>
+      <testX>.startsWith
+        ("Expected [@:class:/spiralcraft/data/test/example/Node]"
+        +", not class:/spiralcraft/data/test/example/Customer, from "
+        )
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: a struct
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("{ a:=1 }"
+        ,"[@:class:/spiralcraft/data/test/example/Node]")
+      </subjectX>
+      <testX>.startsWith
+        ("Expected [@:class:/spiralcraft/data/test/example/Node], not ")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: a list of the type
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("[@:class:/spiralcraft/data/test/example/Node.list].()"
+        ,"[@:class:/spiralcraft/data/test/example/Node]")
+      </subjectX>
+      <testX>.startsWith("Expected ")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: a type that does not exist
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("1"
+        ,"[@:class:/spiralcraft/data/test/example/NoSuchType]")
+      </subjectX>
+      <testX>.contains("NoSuchType' not found")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: a requirement that is not a type
+      </name>
+      <subjectX>[@t:BindingFixture].@bind
+        ("1"
+        ,"2")
+      </subjectX>
+      <testX>.=="Not a type: 2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>required type: a converted result
+      </name>
+      <subjectX>[@t:BindingFixture].@bindURI
+        ("\"a:b\""
+        ,"[@:class:/java/net/URI]")
+      </subjectX>
+      <testX>.=="bound a:b"
+      </testX>
+    </test:Assertion>
+
+  </sequence>
+</test:TestGroup>

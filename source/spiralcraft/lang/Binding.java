@@ -49,6 +49,7 @@ public class Binding<T>
   
   private final Expression<T> expression;
   private Class<T> targetType;
+  private Expression<Reflector<?>> requiredTypeX;
   
   public Binding(Expression<T> expression)
   { this.expression=expression;
@@ -87,6 +88,35 @@ public class Binding<T>
   }
   
   /**
+   * <p>Require the bound result to be assignable to a type, which bind()
+   *   checks. The type is an Expression for a Reflector, such as
+   *   "[@:class:/java/util/List]". Nothing is converted.
+   * </p>
+   *
+   * <p>A namespace prefix in the text is resolved in the Focus given to
+   *   bind(), so use an absolute URI, as above, for a type known in code.
+   * </p>
+   *
+   * @return this Binding
+   */
+  public Binding<T> requires(String typeX)
+  { return requires(Expression.<Reflector<?>>create(typeX));
+  }
+
+  /**
+   * <p>Require the bound result to be assignable to the type that the
+   *   Expression resolves to in the Focus given to bind()
+   * </p>
+   *
+   * @return this Binding
+   */
+  public Binding<T> requires(Expression<Reflector<?>> typeX)
+  {
+    this.requiredTypeX=typeX;
+    return this;
+  }
+
+  /**
    * <p>Obtain any required references from the Focus chain.
    * </p>
    * 
@@ -98,31 +128,46 @@ public class Binding<T>
    * @return A Focus chained to the input that publishes the contents of
    *   the binding
    *   
-   * @throws BindException If any resources are not found
+   * @throws BindException If any resources are not found, or the result is
+   *   not of the required type
    */  
   @Override
   public Focus<?> bind(Focus<?> focus)
     throws BindException
   { 
-    if (expression==null && channel!=null)
-    { 
-      if (targetType!=null)
-      { channel=LangUtil.ensureType(channel,targetType,focus);
-      }
-      // Pre-bound
-      return focus.chain(channel);
-    }
-    
+    Reflector<?> requiredType
+      =requiredTypeX!=null?resolveRequiredType(focus):null;
+
     if (channel==null)
-    { 
-      channel=focus.bind(expression);
-      if (targetType!=null)
-      { channel=LangUtil.ensureType(channel,targetType,focus);
-      }
+    { channel=focus.bind(expression);
+    }
+    if (targetType!=null)
+    { channel=LangUtil.ensureType(channel,targetType,focus);
+    }
+    if (requiredType!=null
+        && !requiredType.isAssignableFrom(channel.getReflector())
+       )
+    {
+      throw new BindException
+        ("Expected "+requiredTypeX.getText()+", not "
+        +channel.getReflector().getTypeURI()+", from "+getText()
+        );
     }
     return focus.chain(channel);
   }
-  
+
+  private Reflector<?> resolveRequiredType(Focus<?> focus)
+    throws BindException
+  {
+    Channel<Reflector<?>> typeChannel=focus.bind(requiredTypeX);
+    if (!typeChannel.isConstant()
+        || !Reflector.class.isAssignableFrom(typeChannel.getContentType())
+       )
+    { throw new BindException("Not a type: "+requiredTypeX.getText());
+    }
+    return typeChannel.get();
+  }
+
   public void reset()
   { 
     if (expression!=null)
