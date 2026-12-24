@@ -317,11 +317,14 @@ public class Path
    *   in order to re-create childPath.
    * 
    * @param childPath
-   * @return
+   * @return The sub-path, empty if the paths have the same elements, or null
+   *   if childPath is not this path or below it
    */
   public Path relativize(Path childPath)
   { 
-    if (childPath.isAbsolute() != isAbsolute())
+    if (childPath.isAbsolute() != isAbsolute()
+        || childPath.size()<size()
+       )
     { return null;
     }
     

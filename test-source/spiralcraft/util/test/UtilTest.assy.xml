@@ -1095,6 +1095,51 @@
       </testX>
     </test:Assertion>
 
+    <test:Assertion>
+      <name>relativize gives the rest of a path below
+      </name>
+      <subjectX>[@util:Path].("/a/b").relativize([@util:Path].("/a/b/c/d"))
+      </subjectX>
+      <testX>.==[@util:Path].("c/d")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>relativize gives an empty path for the same path
+      </name>
+      <subjectX>[@util:Path].("/a/b").relativize([@util:Path].("/a/b")).size()
+      </subjectX>
+      <testX>.==0
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>relativize gives null for a path above
+      </name>
+      <subjectX>[@util:Path].("/a/b").relativize([@util:Path].("/a"))
+      </subjectX>
+      <testX>.==null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>relativize gives null for an empty path
+      </name>
+      <subjectX>[@util:Path].("a/b").relativize([@util:Path].(""))
+      </subjectX>
+      <testX>.==null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>relativize gives null for a path beside
+      </name>
+      <subjectX>[@util:Path].("/a/b").relativize([@util:Path].("/a/c"))
+      </subjectX>
+      <testX>.==null
+      </testX>
+    </test:Assertion>
+
     <test:AssertFailure>
       <name>resolveTypeArgument refuses an index the generic does not have
       </name>
