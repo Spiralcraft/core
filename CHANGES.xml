@@ -16,6 +16,27 @@
         </revision>
 
         <notes>
+          <scm:Note>Read expression resources as UTF-8
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft
+        </path>
+        
+        <resources>
+          <URI>lang/parse/ExpressionReader.java
+          </URI>
+          <URI>vfs/ResourceUtil.java
+          </URI>
+        </resources>
+        
+      </scm:Change>
+
+      <scm:Change>
+        <revision>-dev194
+        </revision>
+
+        <notes>
           <scm:Note>Enhancements and bug fixes for building app components
           </scm:Note>
         </notes>
