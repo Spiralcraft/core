@@ -10,7 +10,21 @@
     </authorId>
     
     <detail>
-    
+
+      <scm:Change>
+        <revision>-dev194
+        </revision>
+
+        <notes>
+          <scm:Note>Validate binding types
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft/lang/Binding.java
+        </path>
+
+      </scm:Change>  
+          
       <scm:Change>
         <revision>-dev194
         </revision>
