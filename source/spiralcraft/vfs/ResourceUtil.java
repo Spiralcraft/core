@@ -20,6 +20,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.Charset;
 
 import spiralcraft.exec.ExecutionContext;
 import spiralcraft.text.html.URLEncoder;
@@ -120,6 +121,28 @@ public class ResourceUtil
     }
   }
   
+  /** The whole of a text resource, in the encoding given */
+  public static String readString(Resource resource,Charset encoding)
+    throws IOException
+  {
+    if (resource==null)
+    { throw new IllegalArgumentException("Resource cannot be null");
+    }
+    InputStream in=resource.getInputStream();
+    if (in==null)
+    {
+      throw new IOException
+        ("Resource did not provide an InputStream "+resource.getURI());
+    }
+
+    try
+    { return StreamUtil.readString(in,-1,encoding);
+    }
+    finally
+    { in.close();
+    }
+  }
+
   public static String readAsciiString(Resource resource)
     throws IOException
   {

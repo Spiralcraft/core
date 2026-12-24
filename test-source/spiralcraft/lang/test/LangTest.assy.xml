@@ -1894,6 +1894,15 @@
     </test:Assertion>
 
     <test:Assertion>
+      <name>Imported expression read as UTF-8
+      </name>
+      <subjectX>[~langtest:testUtf8]
+      </subjectX>
+      <testX>.=="caf&#233; &#8212; &#8220;"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
       <name>Reflector resolved for java string
       </name>
       <subjectX>

@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 
 import spiralcraft.common.namespace.NamespaceContext;
 import spiralcraft.common.namespace.StandardPrefixResolver;
@@ -60,7 +61,7 @@ public class ExpressionReader
     String str=null;
     
     try
-    { str=ResourceUtil.readAsciiString(resource);
+    { str=ResourceUtil.readString(resource,StandardCharsets.UTF_8);
     }
     catch (IOException x)
     { throw new IOException("Error reading "+resource.getURI()+" "+full,x);
