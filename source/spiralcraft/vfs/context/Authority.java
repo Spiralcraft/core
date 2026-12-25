@@ -164,6 +164,41 @@ public class Authority
   }
   
   /**
+   * The part of a path that is below a mapped path, or null if the path is
+   *   not in it. The mapped path matches whole path segments, whether or not
+   *   it was mapped with a trailing slash.
+   */
+  private static String remainder(String rawPath,String mappedPath)
+  {
+    if (!rawPath.startsWith(mappedPath))
+    { return null;
+    }
+    String remainder=rawPath.substring(mappedPath.length());
+    if (remainder.isEmpty()
+        || mappedPath.isEmpty()
+        || mappedPath.endsWith("/")
+        )
+    { return remainder;
+    }
+    return remainder.startsWith("/")?remainder.substring(1):null;
+  }
+
+  /**
+   * Important security check: a path resolved against a root or a Graft must
+   *   not be a URI of its own, which would replace that root.
+   */
+  private static void assertRelative(URI pathURI)
+    throws UnresolvableURIException
+  {
+    if (pathURI.isAbsolute()
+        || pathURI.getAuthority()!=null
+        || pathURI.getPath().startsWith("/")
+        )
+    { throw new UnresolvableURIException(pathURI,"URI is not relative");
+    }
+  }
+
+  /**
    *  Resolve a relative path. The path is already URI encoded
    */
   Resource resolve(String rawPath)
@@ -177,21 +212,23 @@ public class Authority
     { 
       for (String mappedPath:pathMap.keySet())
       {
-        if (rawPath.startsWith(mappedPath))
+        String remainder=remainder(rawPath,mappedPath);
+        if (remainder!=null)
         { 
           if (debugLevel.canLog(Level.FINE))
           { 
             log.fine
               ("Root = "+pathMap.get(mappedPath)+", "
-              +" resolving "+rawPath.substring(mappedPath.length())
+              +" resolving "+remainder
               );
             
           }
           
           try
           {
-            return pathMap.get(mappedPath)
-              .resolve(URIPool.create(rawPath.substring(mappedPath.length())));
+            URI remainderURI=URIPool.create(remainder);
+            assertRelative(remainderURI);
+            return pathMap.get(mappedPath).resolve(remainderURI);
           }
           catch (IllegalArgumentException x)
           { throw new IllegalArgumentException
@@ -201,7 +238,7 @@ public class Authority
         else
         { 
           if (debugLevel.canLog(Level.FINE))
-          { log.fine("["+rawPath+"] does not start with ["+mappedPath+"]");
+          { log.fine("["+rawPath+"] is not in ["+mappedPath+"]");
           }    
           
         }
@@ -220,13 +257,7 @@ public class Authority
         { throw new UnresolvableURIException(rawPath,"Invalid syntax in URI",x);
         }
         
-        // Important security check
-        if (pathURI.isAbsolute() 
-            || pathURI.getAuthority()!=null
-            || pathURI.getPath().startsWith("/")
-            )
-        { throw new UnresolvableURIException(pathURI,"URI is not relative");
-        }
+        assertRelative(pathURI);
         
         return new ContextResource
           (URIPool.create

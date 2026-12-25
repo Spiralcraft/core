@@ -1,0 +1,142 @@
+<!-- An authority with a root and two mounts of the same place, one mapped
+     without a trailing slash and one with it. The root has a file whose name
+     begins with the name of the first. -->
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ttest="class:/spiralcraft/task/test/"
+  xmlns:vfs="class:/spiralcraft/vfs/"
+  xmlns:vfsc="class:/spiralcraft/vfs/context/"
+  >
+  <name>spiralcraft.vfs.test.authority
+  </name>
+
+  <contextuals>
+    <vfsc:FileSpace>
+      <authorities>
+        <vfsc:Authority>
+          <authorityName>authority.test
+          </authorityName>
+          <rootURI>class:/spiralcraft/vfs/test/
+          </rootURI>
+          <grafts>
+            <vfsc:Redirect>
+              <virtualURI>Vfs
+              </virtualURI>
+              <newBaseURI>class:/spiralcraft/vfs/context/
+              </newBaseURI>
+            </vfsc:Redirect>
+            <vfsc:Redirect>
+              <virtualURI>slash/
+              </virtualURI>
+              <newBaseURI>class:/spiralcraft/vfs/context/
+              </newBaseURI>
+            </vfsc:Redirect>
+          </grafts>
+        </vfsc:Authority>
+      </authorities>
+    </vfsc:FileSpace>
+  </contextuals>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>a file under the root
+      </name>
+      <subjectX>
+        [@vfs:Resolver].@getInstance()
+          .resolve("context://authority.test/TestMirror.assy.xml")
+      </subjectX>
+      <testX>.exists()
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a file whose name begins with the name of a mount
+      </name>
+      <subjectX>
+        [@vfs:Resolver].@getInstance()
+          .resolve("context://authority.test/VfsTest.assy.xml")
+      </subjectX>
+      <testX>.exists()
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a file in a mount mapped without a trailing slash
+      </name>
+      <subjectX>
+        [@vfs:Resolver].@getInstance()
+          .resolve("context://authority.test/Vfs/MirrorSubscriber.assy.xml")
+      </subjectX>
+      <testX>.exists()
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a file in a mount mapped with a trailing slash
+      </name>
+      <subjectX>
+        [@vfs:Resolver].@getInstance()
+          .resolve("context://authority.test/slash/MirrorSubscriber.assy.xml")
+      </subjectX>
+      <testX>.exists()
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a mount refuses a URI of its own
+      </name>
+      <subjectX>
+        [@vfs:Resolver].@getInstance()
+          .resolve
+            ("context://authority.test/slash/class:/spiralcraft/vfs/test/VfsTest.assy.xml"
+            )
+          .[*ttest:CatchAccess]
+      </subjectX>
+      <testX>.!=null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a mount mapped without a trailing slash refuses a URI of its own
+      </name>
+      <subjectX>
+        [@vfs:Resolver].@getInstance()
+          .resolve
+            ("context://authority.test/Vfs/class:/spiralcraft/vfs/test/VfsTest.assy.xml"
+            )
+          .[*ttest:CatchAccess]
+      </subjectX>
+      <testX>.!=null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a mount refuses another authority
+      </name>
+      <subjectX>
+        [@vfs:Resolver].@getInstance()
+          .resolve
+            ("context://authority.test/slash///other/VfsTest.assy.xml")
+          .[*ttest:CatchAccess]
+      </subjectX>
+      <testX>.!=null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a mount refuses an absolute path
+      </name>
+      <subjectX>
+        [@vfs:Resolver].@getInstance()
+          .resolve
+            ("context://authority.test/slash//spiralcraft/vfs/test/VfsTest.assy.xml"
+            )
+          .[*ttest:CatchAccess]
+      </subjectX>
+      <testX>.!=null
+      </testX>
+    </test:Assertion>
+
+  </sequence>
+</test:TestGroup>
