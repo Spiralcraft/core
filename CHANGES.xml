@@ -10,16 +10,7 @@
     </authorId>
     
     <detail>
-      <scm:Change>
-        <revision>-dev194
-        </revision>
-
-        <notes>
-          <scm:Note>Git migration push
-          </scm:Note>
-        </notes>
-        
-      </scm:Change>  
+ 
 
       <scm:Change>
         <revision>-dev194
