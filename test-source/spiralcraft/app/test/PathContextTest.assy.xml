@@ -1,0 +1,130 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/"
+  >
+  <name>spiralcraft.app.test.pathContext
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <sequence>
+    <test:Assertion>
+      <name>content in the folder is found
+      </name>
+      <subjectX>[@t:PathContextFixture].@published("PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="found"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>content in it by a path that begins with a dot is found
+      </name>
+      <subjectX>[@t:PathContextFixture].@published("./PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="found"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>content that is not in it is not found
+      </name>
+      <subjectX>[@t:PathContextFixture].@published("no-such.xml")
+      </subjectX>
+      <testX>.=="nothing"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>content by a URI with a scheme is refused
+      </name>
+      <subjectX>[@t:PathContextFixture].@published("class:/spiralcraft/app/test/PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="refused"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>content by a path that begins with a slash is refused
+      </name>
+      <subjectX>[@t:PathContextFixture].@published("/spiralcraft/app/test/PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="refused"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>code in the folder is found
+      </name>
+      <subjectX>[@t:PathContextFixture].@code("PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="found"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>code in it by a path that begins with a dot is found
+      </name>
+      <subjectX>[@t:PathContextFixture].@code("./PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="found"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>code that is not in it is not found
+      </name>
+      <subjectX>[@t:PathContextFixture].@code("no-such.xml")
+      </subjectX>
+      <testX>.=="nothing"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>code by a URI with a scheme is refused
+      </name>
+      <subjectX>[@t:PathContextFixture].@code("class:/spiralcraft/app/test/PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="refused"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>code by a path that begins with a slash is refused
+      </name>
+      <subjectX>[@t:PathContextFixture].@code("/spiralcraft/app/test/PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="refused"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a name with a colon is a name after a dot
+      </name>
+      <subjectX>[@t:PathContextFixture].@published("./a:b.html")
+      </subjectX>
+      <testX>.=="nothing"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>content of a context that publishes none is not found
+      </name>
+      <subjectX>[@t:PathContextFixture].@unpublished("PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="nothing"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor is it refused there
+      </name>
+      <subjectX>[@t:PathContextFixture].@unpublished("class:/spiralcraft/app/test/PathContextTest.assy.xml")
+      </subjectX>
+      <testX>.=="nothing"
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

@@ -262,6 +262,7 @@ public class PathContext
       { return null;
       }
     }
+    requireRelative(URI.create(relativePath));
     
     Resource ret=null;
     if (contentResource!=null
@@ -338,6 +339,16 @@ public class PathContext
   public Resource resolveCode(URI relativeURI)
     throws IOException
   {
+    requireRelative(relativeURI);
+    return resolveCodeSafe(relativeURI);
+  }
+
+  /**
+   * A URI with a scheme, or a path that begins with "/", would resolve to
+   *   something outside this PathContext
+   */
+  private static void requireRelative(URI relativeURI)
+  {
     if (relativeURI.isAbsolute() 
         || ( relativeURI.getPath()!=null 
              && relativeURI.getPath().startsWith("/")
@@ -345,7 +356,6 @@ public class PathContext
       )
     { throw new IllegalArgumentException("URI must be relative "+relativeURI);
     }
-    return resolveCodeSafe(relativeURI);
   }
 
   protected Resource resolveCodeSafe(URI relativeURI)
