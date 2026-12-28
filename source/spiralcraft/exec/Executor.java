@@ -42,6 +42,7 @@ import spiralcraft.lang.BindException;
 import spiralcraft.log.ConsoleHandler;
 import spiralcraft.log.EventHandler;
 import spiralcraft.log.GlobalLog;
+import spiralcraft.log.Level;
 import spiralcraft.log.RotatingFileHandler;
 
 import java.net.URI;
@@ -304,6 +305,12 @@ public class Executor
     }
     catch (Exception x)
     { 
+      if (logStarted)
+      {
+        // The caller reports this on the console, which the main log lacks.
+        //   The arguments are left out, as options can carry secrets.
+        GlobalLog.instance().log(Level.SEVERE,"Error executing "+uri,x);
+      }
       throw new ExecutionException
         ("Error executing "+ArrayUtil.format(args," ",null),x);
     }

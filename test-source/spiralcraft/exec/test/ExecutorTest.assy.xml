@@ -1,0 +1,39 @@
+<!-- A launch that fails says why in its log file, not only on the console -->
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:xt="class:/spiralcraft/exec/test/"
+  >
+  <name>spiralcraft.exec.test.executor
+  </name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>a failed launch is logged with its target
+      </name>
+      <subjectX>[@xt:FailedRun].@logged()
+      </subjectX>
+      <testX>.contains("SEVERE: Error executing class:/spiralcraft/exec/test/NoSuchThing")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a failed launch is logged with its cause
+      </name>
+      <subjectX>[@xt:FailedRun].@logged()
+      </subjectX>
+      <testX>.contains("at spiralcraft.exec.Executor.execute(")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the options of a failed launch are not logged
+      </name>
+      <subjectX>[@xt:FailedRun].@logged()
+      </subjectX>
+      <testX>.contains("hush")==false
+      </testX>
+    </test:Assertion>
+
+  </sequence>
+</test:TestGroup>

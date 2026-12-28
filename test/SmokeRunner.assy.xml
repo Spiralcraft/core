@@ -175,6 +175,10 @@
           xmlns:vfstest="class:/spiralcraft/vfs/test/"
         />
 
+        <exectest:ExecutorTest
+          xmlns:exectest="class:/spiralcraft/exec/test/"
+        />
+
         <timetest:TimeTest
           xmlns:timetest="class:/spiralcraft/time/test/"
         />
