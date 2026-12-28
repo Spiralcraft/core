@@ -17,6 +17,20 @@
         </revision>
 
         <notes>
+          <scm:Note>Enforce relative path parameter for resolveContent()
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft/app/PathContext.java
+        </path>
+
+      </scm:Change>  
+
+      <scm:Change>
+        <revision>-dev194
+        </revision>
+
+        <notes>
           <scm:Note>Validate binding types
           </scm:Note>
         </notes>
