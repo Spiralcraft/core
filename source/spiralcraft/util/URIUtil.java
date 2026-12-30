@@ -278,58 +278,23 @@ public class URIUtil
   }
   
   /**
-   * Trim the query and fragment from the specified URI.  
-   * 
+   * Trim the query and fragment from the specified URI, and leave the rest
+   *   as it is written: nothing is decoded.
+   *
    * @param input
    * @return
    */
   public static final URI trimToPath(URI input)
-  { 
-    try
-    {
-      if (input==null)
-      { return null;
-      }
-      else if (input.getPath()!=null)
-      {  
-        if (input.getQuery()!=null || input.getFragment()!=null)
-        {
-          return URIPool.get
-            (new URI
-              (input.getScheme()
-              ,input.getAuthority()
-              ,input.getPath()
-              ,null
-              ,null
-              )
-            );
-        }
-        else
-        { return input;
-        }
-      }
-      else
-      {
-        if (input.getFragment()!=null)
-        {
-          return
-            URIPool.get
-              (new URI
-                (input.getScheme()
-                ,input.getSchemeSpecificPart()
-                ,null
-                )
-              );
-        }
-        else
-        { return input;
-        }
-      }
+  {
+    if (input==null
+        || (input.getRawFragment()==null && input.getRawQuery()==null)
+       )
+    { return input;
     }
-    catch (URISyntaxException x)
-    { throw new IllegalArgumentException(x);
-    }
-      
+    String str=input.toString();
+    // A "?" in the fragment, or in a URI without a path, is not a query
+    int end=str.indexOf(input.getRawQuery()!=null?'?':'#');
+    return URIPool.create(str.substring(0,end));
   }
   
   /**

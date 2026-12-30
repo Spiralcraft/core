@@ -18,6 +18,8 @@
         <notes>
           <scm:Note>Fix add query parameter to URI
           </scm:Note>
+          <scm:Note>Fix trimToPath when encodings are present
+          </scm:Note>
         </notes>
         
         <path>source/spiralcraft/util/URIUtil.java

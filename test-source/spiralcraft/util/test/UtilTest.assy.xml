@@ -1170,6 +1170,123 @@
       </testX>
     </test:Assertion>
 
+    <test:Assertion>
+      <name>trimToPath leaves a URI without a query
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("/a%2Fb")).toString()
+      </subjectX>
+      <testX>.=="/a%2Fb"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath takes a query off
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("/a%2Fb?x=1")).toString()
+      </subjectX>
+      <testX>.=="/a%2Fb"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath and a fragment
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("/caf%C3%A9#top")).toString()
+      </subjectX>
+      <testX>.=="/caf%C3%A9"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath and both
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("http://h.test/a%2Bb?x#y")).toString()
+      </subjectX>
+      <testX>.=="http://h.test/a%2Bb"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath and an empty query
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("/a%20b?")).toString()
+      </subjectX>
+      <testX>.=="/a%20b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath takes no query from a fragment
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("class:/app/Type#a?b")).toString()
+      </subjectX>
+      <testX>.=="class:/app/Type"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath leaves nothing of a query alone
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("?x=1")).toString()
+      </subjectX>
+      <testX>.==""
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath keeps the authority
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("https://us%40er:p@h.test/a?x=1")).toString()
+      </subjectX>
+      <testX>.=="https://us%40er:p@h.test/a"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath keeps a path that begins with two slashes
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("file:////a/b#line=3")).toString()
+      </subjectX>
+      <testX>.=="file:////a/b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>trimToPath takes only a fragment from an opaque URI
+      </name>
+      <subjectX>[@util:URIUtil].@trimToPath([@jnet:URI].("jar:file:/x.jar!/a%3Fb?c#d")).toString()
+      </subjectX>
+      <testX>.=="jar:file:/x.jar!/a%3Fb?c"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>replaceRawQuery keeps the path
+      </name>
+      <subjectX>[@util:URIUtil].@replaceRawQuery([@jnet:URI].("/a%2Fb?x=1"),"y=2").toString()
+      </subjectX>
+      <testX>.=="/a%2Fb?y=2"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>addPathSuffix keeps the path
+      </name>
+      <subjectX>[@util:URIUtil].@addPathSuffix([@jnet:URI].("/a%2Fb?x=1#c"),".x").toString()
+      </subjectX>
+      <testX>.=="/a%2Fb.x?x=1#c"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>addQueryParameter keeps the path
+      </name>
+      <subjectX>[@util:URIUtil].@addQueryParameter([@jnet:URI].("/a%2Fb?x=1"),"p","2").toString()
+      </subjectX>
+      <testX>.=="/a%2Fb?x=1&amp;p=2"
+      </testX>
+    </test:Assertion>
+
     <test:AssertFailure>
       <name>resolveTypeArgument refuses an index the generic does not have
       </name>
