@@ -1140,6 +1140,36 @@
       </testX>
     </test:Assertion>
 
+    <test:Assertion>
+      <name>addQueryParameter to no query
+      </name>
+      <subjectX>[@util:URIUtil].@addQueryParameter
+        ([@jnet:URI].("http://h.test/a#b"),"p","1&amp;2").toString()
+      </subjectX>
+      <testX>.=="http://h.test/a?p=1%262#b"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>addQueryParameter to a query
+      </name>
+      <subjectX>[@util:URIUtil].@addQueryParameter
+        ([@jnet:URI].("/a?x=1"),"p","1&amp;2").toString()
+      </subjectX>
+      <testX>.=="/a?x=1&amp;p=1%262"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>addQueryParameter to an empty query
+      </name>
+      <subjectX>[@util:URIUtil].@addQueryParameter
+        ([@jnet:URI].("/a?"),"p","1&amp;2").toString()
+      </subjectX>
+      <testX>.=="/a?p=1%262"
+      </testX>
+    </test:Assertion>
+
     <test:AssertFailure>
       <name>resolveTypeArgument refuses an index the generic does not have
       </name>

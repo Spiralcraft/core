@@ -16,6 +16,20 @@
         </revision>
 
         <notes>
+          <scm:Note>Fix add query parameter to URI
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft/util/URIUtil.java
+        </path>
+
+      </scm:Change>  
+
+      <scm:Change>
+        <revision>-dev194
+        </revision>
+
+        <notes>
           <scm:Note>Log startup errors to the specified log if possible
           </scm:Note>
         </notes>

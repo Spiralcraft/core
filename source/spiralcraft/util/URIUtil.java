@@ -254,6 +254,11 @@ public class URIUtil
       );
   }
   
+  /**
+   * Add a parameter to the query string of a URI, or give it one
+   *
+   * @param value The value, which is not encoded yet
+   */
   public static final URI addQueryParameter
     (URI source
     ,String parameterName
@@ -262,11 +267,11 @@ public class URIUtil
   {
     String oldQuery=source.getRawQuery();
     String newQuery;
-    if (oldQuery==null)
+    if (oldQuery==null || oldQuery.isEmpty())
     { newQuery=encodeParameter(parameterName,value);
     }
     else
-    { newQuery=oldQuery+"?"+encodeParameter(parameterName,value);
+    { newQuery=oldQuery+"&"+encodeParameter(parameterName,value);
     }
     
     return replaceRawQuery(source,newQuery);
