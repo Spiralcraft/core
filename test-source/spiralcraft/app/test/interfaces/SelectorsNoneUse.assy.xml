@@ -1,0 +1,18 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>in an item of a repeating component with no selector</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>it uses the interface</name>
+      <subjectX>[java:String]+" "+[t:Gigs].byId</subjectX>
+      <testX>.endsWith(" tue")</testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

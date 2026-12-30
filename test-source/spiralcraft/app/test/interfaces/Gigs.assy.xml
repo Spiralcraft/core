@@ -1,0 +1,234 @@
+<service:Application
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:lang="class:/spiralcraft/lang/"
+  xmlns:lk="class:/spiralcraft/lang/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:jtext="class:/java/text/"
+  xmlns:atomic="class:/java/util/concurrent/atomic/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- An interface with values and calls, another beside it, and the components that
+       respond to them; clients before and after those -->
+
+  <!-- Tests that run after the start are in no message, as a page is when it
+       renders. The component that uses the interface puts them here. -->
+  <context>
+    <lk:BindingContext>
+      <bindings>
+        <lang:Binding>[#t:Pages]{ gigs:=[*atomic:AtomicReference] }</lang:Binding>
+      </bindings>
+    </lk:BindingContext>
+  </context>
+
+  <services>
+
+    <c:Interchange>
+      <id>above</id>
+      <context>
+        <lk:BindingContext>
+          <bindings>
+            <lang:Binding>[#t:Calls]{ count:=[*atomic:AtomicInteger] }</lang:Binding>
+          </bindings>
+        </lk:BindingContext>
+      </context>
+      <messageHandlers>
+        <k:TriggerHandler>
+          <messageType x="[@app:CallMessage].@TYPE"/>
+          <x>[t:Calls].count.incrementAndGet()</x>
+        </k:TriggerHandler>
+      </messageHandlers>
+      <contents>
+
+        <c:Interchange>
+          <id>shared</id>
+          <responders>
+            <k:Responder>
+              <source>[t:Tours]</source>
+              <member>base</member>
+              <result>"the interchange"</result>
+            </k:Responder>
+          </responders>
+          <interfaces>
+            <app:Interface>
+              <alias>t:Gigs</alias>
+              <members>
+                <app:Member>
+                  <name>season</name>
+                  <type>[@java:String]</type>
+                </app:Member>
+                <app:Member>
+                  <name>upcoming</name>
+                  <params>{ limit:[@java:Integer] }</params>
+                  <type>[@java:String]</type>
+                  <result>"gigs of "+[t:Season].name+", up to "+(.limit??20)</result>
+                </app:Member>
+                <app:Member>
+                  <name>default</name>
+                  <params>{ limit:=7 }</params>
+                  <type>[@java:String]</type>
+                  <result>"up to "+.limit</result>
+                </app:Member>
+                <app:Member>
+                  <name>named</name>
+                  <params>[#t:Ask]{ limit:=7 }</params>
+                  <type>[@java:String]</type>
+                  <result>[t:Season].name+" "+[t:Ask].limit</result>
+                </app:Member>
+                <app:Member>
+                  <name>money</name>
+                  <params>[@jtext:DecimalFormat].()</params>
+                  <type>[@java:String]</type>
+                  <result>.format(5)</result>
+                </app:Member>
+                <app:Member>
+                  <name>own</name>
+                  <type>[@java:String]</type>
+                  <result>"default"</result>
+                </app:Member>
+                <app:Member>
+                  <name>mark</name>
+                  <result>[t:Season].marks.incrementAndGet()</result>
+                </app:Member>
+                <app:Member>
+                  <name>marks</name>
+                  <type>[@java:Integer]</type>
+                </app:Member>
+                <app:Member>
+                  <name>share</name>
+                  <params>{ among:[@java:Integer] }</params>
+                  <type>[@java:String]</type>
+                  <result>"each gets "+12/.among</result>
+                </app:Member>
+              </members>
+            </app:Interface>
+            <!-- the alias in its full form; a member of the same name -->
+            <app:Interface>
+              <alias>{class:/spiralcraft/app/test/interfaces/}Tours</alias>
+              <members>
+                <app:Member>
+                  <name>season</name>
+                  <type>[@java:String]</type>
+                </app:Member>
+                <app:Member>
+                  <name>base</name>
+                  <type>[@java:String]</type>
+                </app:Member>
+                <app:Member>
+                  <name>echo</name>
+                  <type>[@java:String]</type>
+                </app:Member>
+              </members>
+            </app:Interface>
+          </interfaces>
+          <contents>
+
+            <c:OnMessage>
+              <id>before</id>
+              <messageType x="[@app:InitializeMessage].@TYPE"/>
+              <x>[*t:GigsUse].()</x>
+            </c:OnMessage>
+
+            <c:Interchange>
+              <id>gigs</id>
+              <context>
+                <lk:BindingContext>
+                  <bindings>
+                    <lang:Binding>[#t:Season]{ name:="winter", marks:=[*atomic:AtomicInteger] }</lang:Binding>
+                  </bindings>
+                </lk:BindingContext>
+              </context>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>season</member>
+                  <result>[t:Season].name</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>upcoming</member>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>default</member>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>named</member>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>money</member>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>own</member>
+                  <result>"its own"</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>mark</member>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>marks</member>
+                  <result>[t:Season].marks.get()</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>share</member>
+                </k:Responder>
+                <k:Responder>
+                  <id>tours</id>
+                  <source>[t:Tours]</source>
+                  <member>season</member>
+                  <result>"tour"</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+
+            <c:OnMessage>
+              <id>after</id>
+              <!-- it responds to an interface that it uses -->
+              <responders>
+                <k:Responder>
+                  <source>[t:Tours]</source>
+                  <member>echo</member>
+                  <result>"itself"</result>
+                </k:Responder>
+              </responders>
+              <messageType x="[@app:InitializeMessage].@TYPE"/>
+              <x>[*t:GigsUse].()</x>
+            </c:OnMessage>
+
+            <c:OnMessage>
+              <id>page</id>
+              <messageType x="[@app:InitializeMessage].@TYPE"/>
+              <x>[t:Pages].gigs.set([*t:GigsPage].command())</x>
+            </c:OnMessage>
+
+          </contents>
+        </c:Interchange>
+
+      </contents>
+    </c:Interchange>
+
+  </services>
+
+  <afterStart>
+    <task:Sequence>
+      <sequence>
+        <task:Eval>
+          <x>[t:Pages].gigs.get().@cast([@task:TaskCommand]).execute()</x>
+        </task:Eval>
+        <task:Eval>
+          <x>[service:Application].terminate.command().execute()</x>
+        </task:Eval>
+      </sequence>
+    </task:Sequence>
+  </afterStart>
+
+</service:Application>

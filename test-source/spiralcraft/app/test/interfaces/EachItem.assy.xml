@@ -1,0 +1,150 @@
+<service:Application
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:lang="class:/spiralcraft/lang/"
+  xmlns:lk="class:/spiralcraft/lang/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:atomic="class:/java/util/concurrent/atomic/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- An interchange in each item of a repeating component -->
+
+  <!-- Tests that run after the start are in no message, as a page is when it
+       renders. The component that uses the interface puts them here. -->
+  <context>
+    <lk:BindingContext>
+      <bindings>
+        <lang:Binding>[#t:Pages]{ selected:=[*atomic:AtomicReference], unselected:=[*atomic:AtomicReference] }</lang:Binding>
+      </bindings>
+    </lk:BindingContext>
+  </context>
+
+  <services>
+
+    <c:Interchange>
+      <id>all</id>
+      <contents>
+
+        <c:SetManager>
+          <id>selected</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>"tue"</selector>
+          <contents>
+            <c:Interchange>
+              <id>shared</id>
+              <interfaces>
+                <app:Interface>
+                  <alias>t:Gigs</alias>
+                  <members>
+                    <app:Member>
+                      <name>day</name>
+                      <type>[@java:String]</type>
+                    </app:Member>
+                  </members>
+                </app:Interface>
+              </interfaces>
+              <contents>
+
+                <c:OnMessage>
+                  <id>use</id>
+                  <context>
+                    <lk:BindingContext>
+                      <bindings>
+                        <lang:Binding>[#t:Here]{ subject:=.. }</lang:Binding>
+                      </bindings>
+                    </lk:BindingContext>
+                  </context>
+                  <messageType x="[@app:InitializeMessage].@TYPE"/>
+                  <x>[*t:EachItemUse].()</x>
+                </c:OnMessage>
+
+                <c:Interchange>
+                  <id>work</id>
+                  <responders>
+                    <k:Responder>
+                      <source>[t:Gigs]</source>
+                      <member>day</member>
+                      <result>[java:String]</result>
+                    </k:Responder>
+                  </responders>
+                </c:Interchange>
+
+                <c:OnMessage>
+                  <id>page</id>
+                  <messageType x="[@app:InitializeMessage].@TYPE"/>
+                  <x>[t:Pages].selected.set([*t:EachItemSelected].command())</x>
+                </c:OnMessage>
+
+              </contents>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <c:SetManager>
+          <id>unselected</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <contents>
+            <c:Interchange>
+              <id>shared</id>
+              <interfaces>
+                <app:Interface>
+                  <alias>t:Tours</alias>
+                  <members>
+                    <app:Member>
+                      <name>day</name>
+                      <type>[@java:String]</type>
+                    </app:Member>
+                  </members>
+                </app:Interface>
+              </interfaces>
+              <contents>
+
+                <c:Interchange>
+                  <id>work</id>
+                  <responders>
+                    <k:Responder>
+                      <source>[t:Tours]</source>
+                      <member>day</member>
+                      <result>[java:String]</result>
+                    </k:Responder>
+                  </responders>
+                </c:Interchange>
+
+                <c:OnMessage>
+                  <id>page</id>
+                  <messageType x="[@app:InitializeMessage].@TYPE"/>
+                  <x>[t:Pages].unselected.set([*t:EachItemUnselected].command())</x>
+                </c:OnMessage>
+
+              </contents>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+      </contents>
+    </c:Interchange>
+
+  </services>
+
+  <afterStart>
+    <task:Sequence>
+      <sequence>
+        <task:Eval>
+          <x>[t:Pages].selected.get().@cast([@task:TaskCommand]).execute()</x>
+        </task:Eval>
+        <task:Eval>
+          <x>[t:Pages].unselected.get().@cast([@task:TaskCommand]).execute()</x>
+        </task:Eval>
+        <task:Eval>
+          <x>[service:Application].terminate.command().execute()</x>
+        </task:Eval>
+      </sequence>
+    </task:Sequence>
+  </afterStart>
+
+</service:Application>

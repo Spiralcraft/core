@@ -1,0 +1,119 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>what does not bind</name>
+
+  <sequence>
+
+    <t:Refused
+      context.name="a member that the interface has not"
+      context.assembly="UnknownMember"
+      context.message="class:/spiralcraft/app/test/interfaces/Gigs has no member 'none', only [season]"
+    />
+
+    <t:Refused
+      context.name="a source that is no interface"
+      context.assembly="NoInterface"
+      context.message="class java.lang.String cannot be cast to class spiralcraft.app.Interface"
+    />
+
+    <t:Refused
+      context.name="no result"
+      context.assembly="NoResult"
+      context.message="'season' has no result, here or in the interface"
+    />
+
+    <t:Refused
+      context.name="a result of another type"
+      context.assembly="AnotherType"
+      context.message="'season' gives "
+    />
+
+    <t:Refused
+      context.name="two responders"
+      context.assembly="TwoResponders"
+      context.message="class:/spiralcraft/app/test/interfaces/Gigs season has two responders, gigs/season and more/season"
+    />
+
+    <t:Refused
+      context.name="no responder"
+      context.assembly="NoResponder"
+      context.message="class:/spiralcraft/app/test/interfaces/Gigs: nothing responds to 'season'"
+    />
+
+    <t:Refused
+      context.name="a responder outside the interchange"
+      context.assembly="ResponderOutside"
+      context.message="class:/spiralcraft/app/test/interfaces/Gigs: nothing responds to 'season'"
+    />
+
+    <t:Refused
+      context.name="no id on the way"
+      context.assembly="NoId"
+      context.message="No call can reach this component, it has no id"
+    />
+
+    <t:Refused
+      context.name="a child with the id of a responder"
+      context.assembly="SameIdAsChild"
+      context.message="Two children have the id 'season'"
+    />
+
+    <t:Refused
+      context.name="two responders with one id"
+      context.assembly="SameMemberName"
+      context.message="Two children have the id 'season'"
+    />
+
+    <t:Refused
+      context.name="a repeating component with no selector"
+      context.assembly="NoSelector"
+      context.message="No call can reach the contents of 'days', which repeats them and has no selector"
+    />
+
+    <t:Refused
+      context.name="an unknown prefix"
+      context.assembly="UnknownPrefix"
+      context.message="Unresolved qname 'q:Gigs'"
+    />
+
+    <t:Refused
+      context.name="a struct in another order"
+      context.assembly="FieldOrder"
+      context.message="'gig' gives "
+    />
+
+    <t:Refused
+      context.name="a struct with a field missing"
+      context.assembly="FieldMissing"
+      context.message="'gig' gives "
+    />
+
+    <t:Refused
+      context.name="a struct with a field more"
+      context.assembly="FieldAdded"
+      context.message="'gig' gives "
+    />
+
+    <t:Refused
+      context.name="a struct with a field of another type"
+      context.assembly="FieldType"
+      context.message="'gig' gives "
+    />
+
+    <t:Refused
+      context.name="a context item below another type of its name"
+      context.assembly="ItemBelowOther"
+      context.message="A context item is "
+    />
+
+    <t:Fails
+      context.name="a way through a component that does not route calls"
+      context.x="[@t:Probe].@unrouted().getContentPathFrom(null)"
+      context.message="No call can go through "
+    />
+
+  </sequence>
+
+</test:TestGroup>

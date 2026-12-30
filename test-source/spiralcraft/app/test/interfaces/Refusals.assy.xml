@@ -1,0 +1,33 @@
+<service:Application
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- Where the assemblies of the package refused are tried -->
+
+  <services>
+
+    <c:Interchange>
+      <id>all</id>
+      <contents>
+
+        <c:OnMessage>
+          <id>use</id>
+          <messageType x="[@app:InitializeMessage].@TYPE"/>
+          <x>[*t:RefusalsUse].()</x>
+        </c:OnMessage>
+
+      </contents>
+    </c:Interchange>
+
+  </services>
+
+  <afterStart>
+    <task:Eval>
+      <x>[service:Application].terminate.command().execute()</x>
+    </task:Eval>
+  </afterStart>
+
+</service:Application>

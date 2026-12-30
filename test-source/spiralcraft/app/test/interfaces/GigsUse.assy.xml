@@ -1,0 +1,131 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>use of an interface in a message</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>a value</name>
+      <subjectX>[t:Gigs].season</subjectX>
+      <testX>.=="winter"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a call with a named argument</name>
+      <subjectX>[t:Gigs].upcoming.(limit:=5)</subjectX>
+      <testX>.=="gigs of winter, up to 5"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a call with a positional argument</name>
+      <subjectX>[t:Gigs].upcoming.(3)</subjectX>
+      <testX>.=="gigs of winter, up to 3"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a call with no argument</name>
+      <subjectX>[t:Gigs].upcoming.()</subjectX>
+      <testX>.=="gigs of winter, up to 20"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a default of the params</name>
+      <subjectX>[t:Gigs].default.()</subjectX>
+      <testX>.=="up to 7"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an argument in its place</name>
+      <subjectX>[t:Gigs].default.(limit:=5)</subjectX>
+      <testX>.=="up to 5"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the default again in the next call</name>
+      <subjectX>[t:Gigs].default.()</subjectX>
+      <testX>.=="up to 7"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>params found by their name</name>
+      <subjectX>[t:Gigs].named.(limit:=5)</subjectX>
+      <testX>.=="winter 5"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>params that are a Java object</name>
+      <subjectX>[t:Gigs].money.(minimumFractionDigits:=2)</subjectX>
+      <testX>.=="5.00"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a responder with a result of its own</name>
+      <subjectX>[t:Gigs].own</subjectX>
+      <testX>.=="its own"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a member with no type gives nothing</name>
+      <subjectX>[t:Gigs].mark==null</subjectX>
+      <testX>.==true</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and it ran</name>
+      <subjectX>[t:Gigs].marks</subjectX>
+      <testX>.>0</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a member of the same name in another interface</name>
+      <subjectX>[t:Tours].season</subjectX>
+      <testX>.=="tour"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the interchange responds</name>
+      <subjectX>[t:Tours].base</subjectX>
+      <testX>.=="the interchange"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a client responds</name>
+      <subjectX>[t:Tours].echo</subjectX>
+      <testX>.=="itself"</testX>
+    </test:Assertion>
+
+    <t:Fails
+      context.name="a failure reaches the client"
+      context.x="[t:Gigs].share.(among:=0)"
+      context.message="/ by zero"
+    />
+
+    <test:Assertion>
+      <name>the next call works</name>
+      <subjectX>[t:Gigs].share.(among:=4)</subjectX>
+      <testX>.=="each gets 3"</testX>
+    </test:Assertion>
+
+    <t:Unbound
+      context.name="a member that is not there"
+      context.client="[t:Gigs].none"
+      context.message="Member signature 'none' not found."
+    />
+
+    <t:Unbound
+      context.name="an argument that is not there"
+      context.client="[t:Gigs].upcoming.(none:=5)"
+      context.message="Member signature 'none' not found."
+    />
+
+    <test:Assertion>
+      <name>no call passed what is above the interchange</name>
+      <subjectX>[t:Calls].count.get()</subjectX>
+      <testX>.==0</testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

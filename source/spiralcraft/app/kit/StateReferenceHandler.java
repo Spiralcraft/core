@@ -72,6 +72,13 @@ public class StateReferenceHandler<Tstate extends State>
     }
   }
   
+  /**
+   * Whether the current thread is in a message through this component
+   */
+  public boolean isInPlace()
+  { return reference.isInPlace();
+  }
+
   public Tstate get()
   { 
     try

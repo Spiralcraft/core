@@ -1,0 +1,29 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>from the outer interchange</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>its interface</name>
+      <subjectX>[t:Gigs].season</subjectX>
+      <testX>.=="outer"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an item reaches what has one of the same name</name>
+      <subjectX>[t:Gigs].through.([t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>which can give it another value for a call of its own</name>
+      <subjectX>[t:Gigs].within.([t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue mon tue"</testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

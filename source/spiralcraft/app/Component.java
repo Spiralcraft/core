@@ -22,6 +22,7 @@ import spiralcraft.lang.Contextual;
 import spiralcraft.lang.Focus;
 import spiralcraft.lang.Reflectable;
 import spiralcraft.log.Level;
+import spiralcraft.util.Path;
 
 /**
  * <p>Implements arbitrary functionality within the context of a containership
@@ -138,4 +139,42 @@ public interface Component
    * @param scaffold
    */
   void setScaffold(Scaffold<?> scaffold);
+
+  /**
+   * The path of a call to this Component from one above it. It follows the
+   *   structure of the components, not any State.
+   *
+   * @throws ContextualException if no call can get here from there
+   */
+  default Path getPathFrom(Component ancestor)
+    throws ContextualException
+  {
+    if (getId()==null)
+    {
+      throw new ContextualException
+        ("No call can reach this component, it has no id",getDeclarationInfo());
+    }
+    if (getParent()==null)
+    {
+      throw new ContextualException
+        ("No call can get to '"+getId()+"' from "+ancestor
+        ,getDeclarationInfo()
+        );
+    }
+    Component parent=getParent().asComponent();
+    return parent==ancestor
+      ?new Path(new String[] {getId()},false)
+      :parent.getContentPathFrom(ancestor).append(getId());
+  }
+
+  /**
+   * The path of a call to the contents of this Component. One that routes
+   *   calls to its contents overrides this.
+   */
+  default Path getContentPathFrom(Component ancestor)
+    throws ContextualException
+  {
+    throw new ContextualException
+      ("No call can go through "+getClass().getName(),getDeclarationInfo());
+  }
 }

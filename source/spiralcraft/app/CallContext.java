@@ -38,6 +38,9 @@ public class CallContext
   /** Path segment for every sibling */
   public static final String ALL="*";
 
+  /** Path segment for the item that a repeating component selects itself */
+  public static final String SELECTED="?";
+
   private ThreadLocalStack<CallState> stack
     =new ThreadLocalStack<CallState>();
 

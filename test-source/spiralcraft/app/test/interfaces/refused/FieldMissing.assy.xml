@@ -1,0 +1,36 @@
+<c:Interchange
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- The struct has a field less -->
+  <id>shared</id>
+  <interfaces>
+    <app:Interface>
+      <alias>t:Gigs</alias>
+      <members>
+        <app:Member>
+          <name>gig</name>
+          <type>{ venue:[@java:String], pay:[@java:Integer] }.@type</type>
+        </app:Member>
+      </members>
+    </app:Interface>
+  </interfaces>
+  <contents>
+
+    <c:Interchange>
+      <id>gigs</id>
+      <responders>
+        <k:Responder>
+          <source>[t:Gigs]</source>
+          <member>gig</member>
+          <result>{ venue:="club" }</result>
+        </k:Responder>
+      </responders>
+    </c:Interchange>
+
+  </contents>
+
+</c:Interchange>

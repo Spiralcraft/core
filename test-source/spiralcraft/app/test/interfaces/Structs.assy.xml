@@ -1,0 +1,112 @@
+<service:Application
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- Members whose type is a struct or an array -->
+
+  <services>
+
+    <c:Interchange>
+      <id>shared</id>
+      <interfaces>
+        <app:Interface>
+          <alias>t:Gigs</alias>
+          <members>
+            <app:Member>
+              <name>plain</name>
+              <type>{ venue:[@java:String], pay:[@java:Integer] }.@type</type>
+              <result>{ venue:="club", pay:=100 }</result>
+            </app:Member>
+            <app:Member>
+              <name>named</name>
+              <type>{ venue:[@java:String], pay:[@java:Integer] }.@type</type>
+              <result>[#t:Gig]{ venue:="club", pay:=100 }</result>
+            </app:Member>
+            <app:Member>
+              <name>nested</name>
+              <type>{ at:{ city:[@java:String] }.@type }.@type</type>
+              <result>{ at:={ city:="Oakland" } }</result>
+            </app:Member>
+            <app:Member>
+              <name>maybe</name>
+              <params>{ no:[@java:Boolean] }</params>
+              <type>{ venue:[@java:String], pay:[@java:Integer] }.@type</type>
+              <result>.no?null:{ venue:="club", pay:=100 }</result>
+            </app:Member>
+            <app:Member>
+              <name>list</name>
+              <type>{ venue:[@java:String], pay:[@java:Integer] }.@type.arrayType</type>
+              <result>"club,hall".split(",")#{ { venue:=.., pay:=1 } }</result>
+            </app:Member>
+            <app:Member>
+              <name>listByReference</name>
+              <type>[@{ venue:[@java:String], pay:[@java:Integer] }][]</type>
+              <result>"club,hall".split(",")#{ { venue:=.., pay:=1 } }</result>
+            </app:Member>
+            <app:Member>
+              <name>words</name>
+              <type>[@java:String][]</type>
+              <result>"club,hall".split(",")</result>
+            </app:Member>
+          </members>
+        </app:Interface>
+      </interfaces>
+      <contents>
+
+        <c:OnMessage>
+          <id>use</id>
+          <messageType x="[@app:InitializeMessage].@TYPE"/>
+          <x>[*t:StructsUse].()</x>
+        </c:OnMessage>
+
+        <c:Interchange>
+          <id>gigs</id>
+          <responders>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>plain</member>
+            </k:Responder>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>named</member>
+            </k:Responder>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>nested</member>
+            </k:Responder>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>maybe</member>
+            </k:Responder>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>list</member>
+            </k:Responder>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>listByReference</member>
+            </k:Responder>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>words</member>
+            </k:Responder>
+          </responders>
+        </c:Interchange>
+
+      </contents>
+    </c:Interchange>
+
+  </services>
+
+  <afterStart>
+    <task:Eval>
+      <x>[service:Application].terminate.command().execute()</x>
+    </task:Eval>
+  </afterStart>
+
+</service:Application>

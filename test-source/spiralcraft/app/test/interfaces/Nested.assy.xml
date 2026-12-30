@@ -1,0 +1,163 @@
+<service:Application
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- An interchange in another, with an interface or a context item of the same name -->
+
+  <services>
+
+    <c:Interchange>
+      <id>outer</id>
+      <contextItems>
+        <app:ContextItem>
+          <type>[#t:View]{ id:[@java:String] }.@type</type>
+        </app:ContextItem>
+      </contextItems>
+      <interfaces>
+        <app:Interface>
+          <alias>t:Gigs</alias>
+          <members>
+            <app:Member>
+              <name>season</name>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>through</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>within</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+          </members>
+        </app:Interface>
+      </interfaces>
+      <contents>
+
+        <c:OnMessage>
+          <id>use</id>
+          <messageType x="[@app:InitializeMessage].@TYPE"/>
+          <x>[*t:NestedUse].()</x>
+        </c:OnMessage>
+
+        <c:Interchange>
+          <id>gigs</id>
+          <responders>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>season</member>
+              <result>"outer"</result>
+            </k:Responder>
+          </responders>
+        </c:Interchange>
+
+        <c:Interchange>
+          <id>inner</id>
+          <interfaces>
+            <app:Interface>
+              <alias>t:Gigs</alias>
+              <members>
+                <app:Member>
+                  <name>season</name>
+                  <type>[@java:String]</type>
+                </app:Member>
+                <!-- its params read the outer interface -->
+                <app:Member>
+                  <name>both</name>
+                  <params>{ outer:=[t:Gigs].season }</params>
+                  <type>[@java:String]</type>
+                </app:Member>
+              </members>
+            </app:Interface>
+          </interfaces>
+          <contents>
+
+            <c:OnMessage>
+              <id>use</id>
+              <messageType x="[@app:InitializeMessage].@TYPE"/>
+              <x>[*t:NestedInnerUse].()</x>
+            </c:OnMessage>
+
+            <c:Interchange>
+              <id>gigs</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>season</member>
+                  <result>"inner"</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>both</member>
+                  <result>.outer+", inner"</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+
+          </contents>
+        </c:Interchange>
+
+        <c:Interchange>
+          <id>views</id>
+          <contextItems>
+            <app:ContextItem>
+              <type>[#t:View]{ id:[@java:String] }.@type</type>
+            </app:ContextItem>
+          </contextItems>
+          <interfaces>
+            <app:Interface>
+              <alias>t:Tours</alias>
+              <members>
+                <app:Member>
+                  <name>view</name>
+                  <params>{ }</params>
+                  <type>[@java:String]</type>
+                </app:Member>
+              </members>
+            </app:Interface>
+          </interfaces>
+          <contents>
+
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Tours]</source>
+                  <member>view</member>
+                  <result>[t:View].id</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>through</member>
+                  <result>[t:View].id</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>within</member>
+                  <result>[t:View].id+" "+[t:Tours].view.([t:View]:={ id:="mon" })+" "+[t:Tours].view.()</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+
+          </contents>
+        </c:Interchange>
+
+      </contents>
+    </c:Interchange>
+
+  </services>
+
+  <afterStart>
+    <task:Eval>
+      <x>[service:Application].terminate.command().execute()</x>
+    </task:Eval>
+  </afterStart>
+
+</service:Application>

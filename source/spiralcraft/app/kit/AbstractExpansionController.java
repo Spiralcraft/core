@@ -14,10 +14,13 @@
 //
 package spiralcraft.app.kit;
 
+import spiralcraft.app.CallContext;
 import spiralcraft.app.Component;
 import spiralcraft.common.ContextualException;
+import spiralcraft.lang.Binding;
 import spiralcraft.lang.Channel;
 import spiralcraft.lang.Focus;
+import spiralcraft.util.Path;
 
 /**
  * <p>Manages a state subtree for for each item in an input set
@@ -35,6 +38,30 @@ public class
   }
   
   protected Channel<C> collection;
+  private Binding<String> selector;
+
+  /**
+   * Gives the id of the item that a call through this component is for, from
+   *   a context this component can see
+   */
+  public void setSelector(Binding<String> selector)
+  { this.selector=selector;
+  }
+
+  @Override
+  public Path getContentPathFrom(Component ancestor)
+    throws ContextualException
+  {
+    if (selector==null)
+    {
+      throw new ContextualException
+        ("No call can reach the contents of '"+getId()+"', which repeats them"
+          +" and has no selector"
+        ,getDeclarationInfo()
+        );
+    }
+    return super.getContentPathFrom(ancestor).append(CallContext.SELECTED);
+  }
   
   /**
    * Create the container for child components. Defaults to creating a
@@ -48,6 +75,7 @@ public class
   { 
     ExpansionContainer<C,T> container
       =new ExpansionContainer<C,T>(this,children);
+    container.setSelector(selector);
     container.setLog(log);
     container.setLogLevel(logLevel);
     return container;

@@ -1,0 +1,20 @@
+<c:Interchange
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:java="class:/java/lang/"
+  >
+  <!-- The alias has a prefix that is not declared -->
+  <id>shared</id>
+  <interfaces>
+    <app:Interface>
+      <alias>q:Gigs</alias>
+      <members>
+        <app:Member>
+          <name>season</name>
+          <type>[@java:String]</type>
+        </app:Member>
+      </members>
+    </app:Interface>
+  </interfaces>
+
+</c:Interchange>

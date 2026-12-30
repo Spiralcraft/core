@@ -97,6 +97,7 @@ public class AbstractComponent
   protected Object key;
   
   private PeerSet peerSet;
+  private Responder[] responders;
   
   private Component[] contents;
   
@@ -328,6 +329,43 @@ public class AbstractComponent
     }
   }
   
+  @Override
+  public Path getContentPathFrom(Component ancestor)
+    throws ContextualException
+  { return getPathFrom(ancestor);
+  }
+
+  /**
+   * What this component does for the interfaces that others use. Each is a
+   *   peer, so it sees what this component exports.
+   */
+  public void setResponders(Responder[] responders)
+  {
+    this.responders=responders;
+    for (Responder responder:responders)
+    { addPeer(responder);
+    }
+  }
+
+  /**
+   * A call finds a responder by its id, so no two children can have the same
+   */
+  private void checkChildIds(List<Component> children)
+    throws ContextualException
+  {
+    HashSet<String> ids=new HashSet<String>();
+    for (Component child:children)
+    {
+      if (child.getId()!=null && !ids.add(child.getId()))
+      {
+        throw new ContextualException
+          ("Two children have the id '"+child.getId()+"'"
+          ,getDeclarationInfo()
+          );
+      }
+    }
+  }
+
   /**
    * <p>Add a Peer Component
    * </p>
@@ -768,6 +806,9 @@ public class AbstractComponent
     bindContextuals(focusChain,exportContextuals);
 
     List<Component> children=composeChildren(focusChain);
+    if (responders!=null)
+    { checkChildIds(children);
+    }
 
     @SuppressWarnings("unchecked")
     List<Scaffold<?>> extChildren

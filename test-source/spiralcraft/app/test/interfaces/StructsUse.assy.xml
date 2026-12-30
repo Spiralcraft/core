@@ -1,0 +1,71 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>structs and arrays as results</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>a field</name>
+      <subjectX>[t:Gigs].plain.venue</subjectX>
+      <testX>.=="club"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>another field</name>
+      <subjectX>[t:Gigs].plain.pay</subjectX>
+      <testX>.==100</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a struct with an alias</name>
+      <subjectX>[t:Gigs].named.venue</subjectX>
+      <testX>.=="club"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a struct in a struct</name>
+      <subjectX>[t:Gigs].nested.at.city</subjectX>
+      <testX>.=="Oakland"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a struct by a condition</name>
+      <subjectX>[t:Gigs].maybe.(no:=false).venue</subjectX>
+      <testX>.=="club"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>null by a condition</name>
+      <subjectX>[t:Gigs].maybe.(no:=true)==null</subjectX>
+      <testX>.==true</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an array of structs, by the struct's array type</name>
+      <subjectX>[t:Gigs].list[1].venue</subjectX>
+      <testX>.=="hall"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an array of structs, by a type reference</name>
+      <subjectX>[t:Gigs].listByReference[1].venue</subjectX>
+      <testX>.=="hall"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an array</name>
+      <subjectX>[t:Gigs].words[1]</subjectX>
+      <testX>.=="hall"</testX>
+    </test:Assertion>
+
+    <t:Unbound
+      context.name="a field that is not there"
+      context.client="[t:Gigs].plain.venu"
+      context.message="Member signature 'venu' not found."
+    />
+
+  </sequence>
+
+</test:TestGroup>

@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 
+import spiralcraft.app.CallContext;
 import spiralcraft.app.Component;
 import spiralcraft.app.Dispatcher;
 import spiralcraft.app.DisposeMessage;
@@ -50,6 +51,7 @@ public class ExpansionContainer<C,T>
   private ThreadLocalChannel<T> lookaheadChannel;
   private ThreadLocalChannel<T> lookbehindChannel;
   private Binding<String> idX;
+  private Binding<String> selector;
 //  private UnaryFunctionBinding<T,Boolean,RuntimeException> changedX;
   
   private ThreadLocalChannel<Iteration> iterationLocal
@@ -69,6 +71,13 @@ public class ExpansionContainer<C,T>
   { super(parent,children);
   }
   
+  /**
+   * Gives the id of the item a call is for, when its path has SELECTED here
+   */
+  public void setSelector(Binding<String> selector)
+  { this.selector=selector;
+  }
+
   public void setIdX(Binding<String> idX)
   { this.idX=idX;
   }
@@ -174,6 +183,8 @@ public class ExpansionContainer<C,T>
   { 
     synchronized (state)
     {
+      // Before anything is in place for the thread, as this can fail
+      String segment=itemSegment(message);
       collectionLocal.push();
       
       LinkedList<T> newData=new LinkedList<T>();
@@ -234,7 +245,7 @@ public class ExpansionContainer<C,T>
       
       
       
-      Iteration iter=new Iteration(callSegment(message),newData.size());
+      Iteration iter=new Iteration(segment,newData.size());
       iterationLocal.push(iter);
       try
       {
@@ -332,9 +343,10 @@ public class ExpansionContainer<C,T>
     ,ExpansionState<C,T> state
     )
   { 
+    // Before anything is in place for the thread, as this can fail
+    String segment=itemSegment(message);
     collectionLocal.push(state.getCollection());
-    Iteration iter
-      =new Iteration(callSegment(message),state.getChildren().size());
+    Iteration iter=new Iteration(segment,state.getChildren().size());
     iterationLocal.push(iter);
     try
     {
@@ -468,6 +480,28 @@ public class ExpansionContainer<C,T>
     }
   }
 
+  /**
+   * The segment for an item, read from the selector when the path leaves it
+   *   to this component
+   */
+  private String itemSegment(Message message)
+  {
+    String segment=callSegment(message);
+    if (!CallContext.SELECTED.equals(segment))
+    { return segment;
+    }
+    if (selector==null)
+    { throw new IllegalStateException("There is no selector for an item");
+    }
+    String id=selector.get();
+    if (id==null || id.equals(ALL))
+    {
+      throw new IllegalStateException
+        ("No one item is selected: "+selector.getText()+" is "+id);
+    }
+    return id;
+  }
+
   private void checkFound(Iteration iter)
   {
     if (iter.segment!=null && !iter.found && !iter.segment.equals(ALL))
@@ -521,6 +555,9 @@ public class ExpansionContainer<C,T>
       valueChannel
         =new ThreadLocalChannel<T>(decorator.getComponentReflector());
     
+      if (selector!=null)
+      { selector.bind(parentFocus);
+      }
       looknowFocus=parentFocus.chain(valueChannel);
       if (idX!=null)
       { idX.bind(looknowFocus);

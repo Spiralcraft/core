@@ -1,0 +1,26 @@
+<task:Sequence
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:fn="class:/spiralcraft/lang/functions/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- An expression x that binds, and fails with a message -->
+  <contextX>
+    [#t:Run]{ command:=[*task:Eval{ x:=`${x}` }].command() }
+  </contextX>
+  <sequence>
+    <task:Eval>
+      <x>[t:Run].command.execute()</x>
+    </task:Eval>
+    <test:Assertion>
+      <name>${name}</name>
+      <subjectX>
+        [t:Run].command.exception.cause.[*fn:Walk{`.cause`}].@last.message
+      </subjectX>
+      <testX>.startsWith("${message}")</testX>
+    </test:Assertion>
+  </sequence>
+
+</task:Sequence>

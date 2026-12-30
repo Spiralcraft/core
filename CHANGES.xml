@@ -16,6 +16,54 @@
         </revision>
 
         <notes>
+          <scm:Note>Interchange feature allows components to call 
+            cousin components in sibling trees to facilitate granular 
+            cross-tree communication.
+          </scm:Note>
+        </notes>
+        
+        <path>source/spiralcraft
+        </path>
+        
+        <resources>
+          <URI>app/components/Interchange.java
+          </URI>
+          <URI>app/kit/AbstractComponent.java
+          </URI>
+          <URI>app/kit/AbstractExpansionController.java
+          </URI>
+          <URI>app/kit/CallHandler.java
+          </URI>
+          <URI>app/kit/ExpansionContainer.java
+          </URI>
+          <URI>app/kit/StateReferenceHandler.java
+          </URI>
+          <URI>app/kit/Responder.java
+          </URI>
+          <URI>app/CallContext.java
+          </URI>
+          <URI>app/Component.java
+          </URI>
+          <URI>app/Component.java
+          </URI>
+          <URI>app/ContextItem.java
+          </URI>
+          <URI>app/Interface.java
+          </URI>
+          <URI>app/Member.java
+          </URI>
+          <URI>lang/spi/ThreadLocalChannel.java
+          </URI>
+        
+        </resources>
+
+      </scm:Change>  
+
+      <scm:Change>
+        <revision>-dev194
+        </revision>
+
+        <notes>
           <scm:Note>Fix add query parameter to URI
           </scm:Note>
           <scm:Note>Fix trimToPath when encodings are present

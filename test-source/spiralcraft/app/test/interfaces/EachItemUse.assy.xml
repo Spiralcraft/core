@@ -1,0 +1,24 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>in an item, in a message</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>it reaches its own item</name>
+      <subjectX>[t:Gigs].day</subjectX>
+      <testX>.==[java:String]</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the subject of the contents is what it was</name>
+      <subjectX>[t:Here].subject</subjectX>
+      <testX>.==[java:String]</testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

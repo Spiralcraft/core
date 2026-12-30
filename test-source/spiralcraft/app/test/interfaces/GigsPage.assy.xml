@@ -1,0 +1,23 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>use of an interface in no message</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>a value</name>
+      <subjectX>[t:Gigs].season</subjectX>
+      <testX>.=="winter"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the call came from the root of the application</name>
+      <subjectX>[t:Calls].count.get()</subjectX>
+      <testX>.==1</testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

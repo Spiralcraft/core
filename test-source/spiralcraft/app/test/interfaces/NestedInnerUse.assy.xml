@@ -1,0 +1,23 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>from the inner interchange</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>the nearer interface</name>
+      <subjectX>[t:Gigs].season</subjectX>
+      <testX>.=="inner"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>params that read the outer one</name>
+      <subjectX>[t:Gigs].both.()</subjectX>
+      <testX>.=="outer, inner"</testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

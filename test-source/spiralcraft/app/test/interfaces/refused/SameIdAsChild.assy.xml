@@ -1,0 +1,43 @@
+<c:Interchange
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- A child has the id that the responder takes from its member -->
+  <id>shared</id>
+  <interfaces>
+    <app:Interface>
+      <alias>t:Gigs</alias>
+      <members>
+        <app:Member>
+          <name>season</name>
+          <type>[@java:String]</type>
+        </app:Member>
+      </members>
+    </app:Interface>
+  </interfaces>
+  <contents>
+
+    <c:Interchange>
+      <id>gigs</id>
+      <responders>
+        <k:Responder>
+          <source>[t:Gigs]</source>
+          <member>season</member>
+          <result>"winter"</result>
+        </k:Responder>
+      </responders>
+      <contents>
+
+        <c:Interchange>
+          <id>season</id>
+        </c:Interchange>
+
+      </contents>
+    </c:Interchange>
+
+  </contents>
+
+</c:Interchange>

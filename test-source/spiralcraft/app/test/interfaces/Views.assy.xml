@@ -1,0 +1,166 @@
+<service:Application
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:lang="class:/spiralcraft/lang/"
+  xmlns:lk="class:/spiralcraft/lang/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:atomic="class:/java/util/concurrent/atomic/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- A context item, which a selector reads -->
+
+  <!-- Tests that run after the start are in no message, as a page is when it
+       renders. The component that uses the interface puts them here. -->
+  <context>
+    <lk:BindingContext>
+      <bindings>
+        <lang:Binding>[#t:Pages]{ views:=[*atomic:AtomicReference] }</lang:Binding>
+      </bindings>
+    </lk:BindingContext>
+  </context>
+
+  <services>
+
+    <c:Interchange>
+      <id>shared</id>
+      <contextItems>
+        <app:ContextItem>
+          <type>[#t:View]{ id:[@java:String] }.@type</type>
+        </app:ContextItem>
+      </contextItems>
+      <interfaces>
+        <app:Interface>
+          <alias>t:Gigs</alias>
+          <members>
+            <app:Member>
+              <name>day</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>who</name>
+              <params>{ name:[@java:String] }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>given</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>keep</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>change</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>clear</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+          </members>
+        </app:Interface>
+      </interfaces>
+      <contents>
+
+        <c:OnMessage>
+          <id>first</id>
+          <messageType x="[@app:InitializeMessage].@TYPE"/>
+          <x>[*t:ViewsFirst].()</x>
+        </c:OnMessage>
+
+        <c:Interchange>
+          <id>plain</id>
+          <responders>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>given</member>
+              <result>[t:View]==null?"not given":([t:View].id??"empty")</result>
+            </k:Responder>
+          </responders>
+        </c:Interchange>
+
+        <c:SetManager>
+          <id>days</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>[t:View].id</selector>
+          <contents>
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>day</member>
+                  <result>[java:String]</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>who</member>
+                  <result>[java:String]+" "+.name</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>keep</member>
+                  <result>[t:Gigs].day.()</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>change</member>
+                  <result>[t:View].id+" "+[t:Gigs].day.([t:View]:={ id:="mon" })+" "+[t:View].id</result>
+                </k:Responder>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>clear</member>
+                  <result>[t:Gigs].given.()+" "+[t:Gigs].given.([t:View]:={ id:=null })</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <c:OnMessage>
+          <id>use</id>
+          <context>
+            <lk:BindingContext>
+              <bindings>
+                <lang:Binding>[#t:Mine]{ id:="mon" }</lang:Binding>
+              </bindings>
+            </lk:BindingContext>
+          </context>
+          <messageType x="[@app:InitializeMessage].@TYPE"/>
+          <x>[*t:ViewsUse].()</x>
+        </c:OnMessage>
+
+        <c:OnMessage>
+          <id>pages</id>
+          <messageType x="[@app:InitializeMessage].@TYPE"/>
+          <x>[t:Pages].views.set([*t:ViewsPages].command())</x>
+        </c:OnMessage>
+
+      </contents>
+    </c:Interchange>
+
+  </services>
+
+  <afterStart>
+    <task:Sequence>
+      <sequence>
+        <task:Eval>
+          <x>[t:Pages].views.get().@cast([@task:TaskCommand]).execute()</x>
+        </task:Eval>
+        <task:Eval>
+          <x>[service:Application].terminate.command().execute()</x>
+        </task:Eval>
+      </sequence>
+    </task:Sequence>
+  </afterStart>
+
+</service:Application>

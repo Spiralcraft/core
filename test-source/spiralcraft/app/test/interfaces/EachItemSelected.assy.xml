@@ -1,0 +1,17 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>in no message, with a selector above</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>the selected item</name>
+      <subjectX>[t:Gigs].day</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

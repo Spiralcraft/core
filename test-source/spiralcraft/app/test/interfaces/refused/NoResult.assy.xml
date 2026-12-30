@@ -1,0 +1,35 @@
+<c:Interchange
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- Neither the responder nor the member has a result -->
+  <id>shared</id>
+  <interfaces>
+    <app:Interface>
+      <alias>t:Gigs</alias>
+      <members>
+        <app:Member>
+          <name>season</name>
+          <type>[@java:String]</type>
+        </app:Member>
+      </members>
+    </app:Interface>
+  </interfaces>
+  <contents>
+
+    <c:Interchange>
+      <id>gigs</id>
+      <responders>
+        <k:Responder>
+          <source>[t:Gigs]</source>
+          <member>season</member>
+        </k:Responder>
+      </responders>
+    </c:Interchange>
+
+  </contents>
+
+</c:Interchange>

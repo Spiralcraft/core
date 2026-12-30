@@ -1,0 +1,24 @@
+<test:TestGroup
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>the first call to need the items</name>
+
+  <sequence>
+
+    <t:Fails
+      context.name="no item is selected"
+      context.x="[t:Gigs].day.()"
+      context.message="No one item is selected: [t:View].id is null"
+    />
+
+    <test:Assertion>
+      <name>nothing is left on the thread</name>
+      <subjectX>[@t:Probe].@holdsItems([c:Interchange],"days")</subjectX>
+      <testX>.==false</testX>
+    </test:Assertion>
+
+  </sequence>
+
+</test:TestGroup>

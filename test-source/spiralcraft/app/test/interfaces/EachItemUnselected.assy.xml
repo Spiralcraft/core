@@ -1,0 +1,17 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>in no message, with no selector above</name>
+
+  <sequence>
+
+    <t:Fails
+      context.name="no call can get there"
+      context.x="[t:Tours].day"
+      context.message="No call can reach the contents of 'unselected', which repeats them and has no selector"
+    />
+
+  </sequence>
+
+</test:TestGroup>

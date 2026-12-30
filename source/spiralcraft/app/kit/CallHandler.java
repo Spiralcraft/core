@@ -48,7 +48,9 @@ public class CallHandler
     {
       CallMessage call=(CallMessage) message;
       callInterface.execute(call.call);
-      log.fine("Executed "+call.call);
+      if (logLevel.isFine())
+      { log.fine("Executed "+call.call);
+      }
     }
     else
     { next.handleMessage(dispatcher,message);

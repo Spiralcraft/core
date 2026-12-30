@@ -1,0 +1,31 @@
+<c:Interchange
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:lang="class:/spiralcraft/lang/"
+  xmlns:lk="class:/spiralcraft/lang/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- What is above has the name of the context item, and other fields -->
+  <id>above</id>
+  <context>
+    <lk:BindingContext>
+      <bindings>
+        <lang:Binding>[#t:View]{ number:=5 }</lang:Binding>
+      </bindings>
+    </lk:BindingContext>
+  </context>
+  <contents>
+
+    <c:Interchange>
+      <id>shared</id>
+      <contextItems>
+        <app:ContextItem>
+          <type>[#t:View]{ id:[@java:String] }.@type</type>
+        </app:ContextItem>
+      </contextItems>
+    </c:Interchange>
+
+  </contents>
+
+</c:Interchange>

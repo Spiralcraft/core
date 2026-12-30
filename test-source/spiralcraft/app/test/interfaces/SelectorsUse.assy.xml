@@ -1,0 +1,79 @@
+<test:TestGroup
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>the selector of a repeating component</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>an id</name>
+      <subjectX>[t:Gigs].byId</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a position</name>
+      <subjectX>[t:Gigs].byPosition</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <t:Fails
+      context.name="null"
+      context.x="[t:Gigs].byNull"
+      context.message="No one item is selected: null is null"
+    />
+
+    <t:Fails
+      context.name="an id that no item has"
+      context.x="[t:Gigs].byAbsent"
+      context.message="Call path segment 'sun' not found among 2"
+    />
+
+    <t:Fails
+      context.name="every item"
+      context.x="[t:Gigs].byAll"
+      context.message="No one item is selected: "
+    />
+
+    <test:Assertion>
+      <name>a context below the interchange</name>
+      <subjectX>[t:Gigs].byContext</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>two repeating components on the way</name>
+      <subjectX>[t:Gigs].inTwo</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a value that is derived</name>
+      <subjectX>[t:Gigs].derived.([t:Key]:={ number:=7 })</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a context item of a Java class</name>
+      <subjectX>[t:Gigs].byClass.([java:String]:="tue")</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a path that names another item</name>
+      <subjectX>[service:Application].call("shared/byId/mon/work/byId","byId",null)</subjectX>
+      <testX>.=="mon"</testX>
+    </test:Assertion>
+
+    <t:Fails
+      context.name="a path that leaves the item to no selector"
+      context.x="[service:Application].call(&quot;shared/none/?/use&quot;,&quot;none&quot;,null)"
+      context.message="There is no selector for an item"
+    />
+
+  </sequence>
+
+</test:TestGroup>

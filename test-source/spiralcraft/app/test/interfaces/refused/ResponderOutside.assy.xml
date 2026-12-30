@@ -1,0 +1,48 @@
+<c:Interchange
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- What responds is not in the interchange -->
+  <id>all</id>
+  <contents>
+
+    <c:Interchange>
+      <id>shared</id>
+      <interfaces>
+        <app:Interface>
+          <alias>t:Gigs</alias>
+          <members>
+            <app:Member>
+              <name>season</name>
+              <type>[@java:String]</type>
+            </app:Member>
+          </members>
+        </app:Interface>
+      </interfaces>
+    </c:Interchange>
+
+    <c:Interchange>
+      <id>gigs</id>
+      <contents>
+
+        <!-- where a responder to [t:Gigs] cannot find it -->
+        <c:Interchange>
+          <id>work</id>
+          <responders>
+            <k:Responder>
+              <source>[t:Gigs]</source>
+              <member>season</member>
+              <result>"winter"</result>
+            </k:Responder>
+          </responders>
+        </c:Interchange>
+
+      </contents>
+    </c:Interchange>
+
+  </contents>
+
+</c:Interchange>

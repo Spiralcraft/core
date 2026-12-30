@@ -1,0 +1,139 @@
+<test:TestGroup
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>a context item in a message</name>
+
+  <sequence>
+
+    <test:Assertion>
+      <name>a context item</name>
+      <subjectX>[t:Gigs].day.([t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>after a param</name>
+      <subjectX>[t:Gigs].who.(name:="x",[t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue x"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>before a param</name>
+      <subjectX>[t:Gigs].who.([t:View]:={ id:="tue" },name:="x")</subjectX>
+      <testX>.=="tue x"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>after a positional param</name>
+      <subjectX>[t:Gigs].who.("x",[t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue x"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a struct with an alias of the client's</name>
+      <subjectX>[t:Gigs].day.([t:View]:=[t:Mine])</subjectX>
+      <testX>.=="mon"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>not given</name>
+      <subjectX>[t:Gigs].given.()</subjectX>
+      <testX>.=="not given"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>given, with nothing selected</name>
+      <subjectX>[t:Gigs].given.([t:View]:={ id:=null })</subjectX>
+      <testX>.=="empty"</testX>
+    </test:Assertion>
+
+    <t:Fails
+      context.name="no item is selected"
+      context.x="[t:Gigs].day.()"
+      context.message="No one item is selected: [t:View].id is null"
+    />
+
+    <test:Assertion>
+      <name>nothing is left on the thread</name>
+      <subjectX>[@t:Probe].@holdsItems([c:Interchange],"days")</subjectX>
+      <testX>.==false</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a call in a param</name>
+      <subjectX>[t:Gigs].who.(name:=[t:Gigs].day.([t:View]:={ id:="mon" }),[t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue mon"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a call in the item</name>
+      <subjectX>[t:Gigs].day.([t:View]:={ id:=[t:Gigs].day.([t:View]:={ id:="mon" }) })</subjectX>
+      <testX>.=="mon"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a responder that calls on keeps it</name>
+      <subjectX>[t:Gigs].keep.([t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a responder that calls on with another</name>
+      <subjectX>[t:Gigs].change.([t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue mon tue"</testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a responder that calls on with nothing selected</name>
+      <subjectX>[t:Gigs].clear.([t:View]:={ id:="tue" })</subjectX>
+      <testX>.=="tue empty"</testX>
+    </test:Assertion>
+
+    <t:Unbound
+      context.name="one that is not declared"
+      context.client="[t:Gigs].day.([t:Other]:={ id:=null })"
+      context.message="Focus 'class:/spiralcraft/app/test/interfaces/Other' not found."
+    />
+
+    <t:Unbound
+      context.name="one that only the client has"
+      context.client="[t:Gigs].day.([t:Mine]:={ id:=null })"
+      context.message="Focus 'class:/spiralcraft/app/test/interfaces/Mine' not found."
+    />
+
+    <t:Unbound
+      context.name="a type that is not declared"
+      context.client="[t:Gigs].day.([java:String]:=null)"
+      context.message="Focus 'class:/java/lang/String' not found."
+    />
+
+    <t:Unbound
+      context.name="without brackets"
+      context.client="[t:Gigs].day.(View:=null)"
+      context.message="Member signature 'View' not found."
+    />
+
+    <t:Unbound
+      context.name="a literal null"
+      context.client="[t:Gigs].day.([t:View]:=null)"
+      context.message="Argument type mismatch"
+    />
+
+    <t:Unbound
+      context.name="a struct with a field of another name"
+      context.client="[t:Gigs].day.([t:View]:={ name:=[t:Mine].id })"
+      context.message="Argument type mismatch"
+    />
+
+    <t:Unbound
+      context.name="a struct with a field of another type"
+      context.client="[t:Gigs].day.([t:View]:={ id:=5 })"
+      context.message="Argument type mismatch"
+    />
+
+  </sequence>
+
+</test:TestGroup>

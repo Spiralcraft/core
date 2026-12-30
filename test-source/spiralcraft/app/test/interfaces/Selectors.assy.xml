@@ -1,0 +1,300 @@
+<service:Application
+  xmlns:service="class:/spiralcraft/service/"
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:k="class:/spiralcraft/app/kit/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:lang="class:/spiralcraft/lang/"
+  xmlns:lk="class:/spiralcraft/lang/kit/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- Repeating components, each with a selector of another kind and a responder in
+       each of its items -->
+
+  <services>
+
+    <c:Interchange>
+      <id>shared</id>
+      <contextItems>
+        <app:ContextItem>
+          <type>[#t:Key]{ number:[@java:Integer] }.@type</type>
+        </app:ContextItem>
+        <app:ContextItem>
+          <type>[@java:String]</type>
+        </app:ContextItem>
+      </contextItems>
+      <interfaces>
+        <app:Interface>
+          <alias>t:Gigs</alias>
+          <members>
+            <app:Member>
+              <name>byId</name>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>byPosition</name>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>byNull</name>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>byAbsent</name>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>byAll</name>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>byContext</name>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>inTwo</name>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>derived</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+            <app:Member>
+              <name>byClass</name>
+              <params>{ }</params>
+              <type>[@java:String]</type>
+            </app:Member>
+          </members>
+        </app:Interface>
+      </interfaces>
+      <contents>
+
+        <c:OnMessage>
+          <id>use</id>
+          <messageType x="[@app:InitializeMessage].@TYPE"/>
+          <x>[*t:SelectorsUse].()</x>
+        </c:OnMessage>
+
+        <c:SetManager>
+          <id>byId</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>"tue"</selector>
+          <contents>
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>byId</member>
+                  <result>[java:String]</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <c:SetManager>
+          <id>byPosition</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>"$1"</selector>
+          <contents>
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>byPosition</member>
+                  <result>[java:String]</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <c:SetManager>
+          <id>byNull</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>null</selector>
+          <contents>
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>byNull</member>
+                  <result>[java:String]</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <c:SetManager>
+          <id>byAbsent</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>"sun"</selector>
+          <contents>
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>byAbsent</member>
+                  <result>[java:String]</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <c:SetManager>
+          <id>byAll</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>"*"</selector>
+          <contents>
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>byAll</member>
+                  <result>[java:String]</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <!-- a context between the interchange and the selector -->
+        <c:Interchange>
+          <id>between</id>
+          <context>
+            <lk:BindingContext>
+              <bindings>
+                <lang:Binding>[#t:Today]{ id:="tue" }</lang:Binding>
+              </bindings>
+            </lk:BindingContext>
+          </context>
+          <contents>
+
+            <c:SetManager>
+              <id>byContext</id>
+              <setX>"mon,tue".split(",")</setX>
+              <idX>.</idX>
+              <selector>[t:Today].id</selector>
+              <contents>
+                <c:Interchange>
+                  <id>work</id>
+                  <responders>
+                    <k:Responder>
+                      <source>[t:Gigs]</source>
+                      <member>byContext</member>
+                      <result>[java:String]</result>
+                    </k:Responder>
+                  </responders>
+                </c:Interchange>
+              </contents>
+            </c:SetManager>
+
+          </contents>
+        </c:Interchange>
+
+        <!-- one in another -->
+        <c:SetManager>
+          <id>weeks</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>"mon"</selector>
+          <contents>
+            <c:SetManager>
+              <id>inTwo</id>
+              <setX>"mon,tue".split(",")</setX>
+              <idX>.</idX>
+              <selector>"tue"</selector>
+              <contents>
+                <c:Interchange>
+                  <id>work</id>
+                  <responders>
+                    <k:Responder>
+                      <source>[t:Gigs]</source>
+                      <member>inTwo</member>
+                      <result>[java:String]</result>
+                    </k:Responder>
+                  </responders>
+                </c:Interchange>
+              </contents>
+            </c:SetManager>
+          </contents>
+        </c:SetManager>
+
+        <c:SetManager>
+          <id>derived</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>"$"+([t:Key].number%2)</selector>
+          <contents>
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>derived</member>
+                  <result>[java:String]</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <c:SetManager>
+          <id>byClass</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <selector>[java:String]</selector>
+          <contents>
+            <c:Interchange>
+              <id>work</id>
+              <responders>
+                <k:Responder>
+                  <source>[t:Gigs]</source>
+                  <member>byClass</member>
+                  <result>[java:String]</result>
+                </k:Responder>
+              </responders>
+            </c:Interchange>
+          </contents>
+        </c:SetManager>
+
+        <!-- no selector, and no responder in it -->
+        <c:SetManager>
+          <id>none</id>
+          <setX>"mon,tue".split(",")</setX>
+          <idX>.</idX>
+          <contents>
+            <c:OnMessage>
+              <id>use</id>
+              <messageType x="[@app:InitializeMessage].@TYPE"/>
+              <x>[*t:SelectorsNoneUse].()</x>
+            </c:OnMessage>
+          </contents>
+        </c:SetManager>
+
+      </contents>
+    </c:Interchange>
+
+  </services>
+
+  <afterStart>
+    <task:Eval>
+      <x>[service:Application].terminate.command().execute()</x>
+    </task:Eval>
+  </afterStart>
+
+</service:Application>

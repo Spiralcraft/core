@@ -1,0 +1,25 @@
+<task:Sequence
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:fn="class:/spiralcraft/lang/functions/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  xmlns:r="class:/spiralcraft/app/test/interfaces/refused/"
+  >
+  <!-- An assembly of the package refused that does not bind, with its message -->
+  <contextX>
+    [#t:Run]{ command:=[*task:Eval{ x:=`[@r:${assembly}].().bind([test:TestGroup].@focus)` }].command() }
+  </contextX>
+  <sequence>
+    <task:Eval>
+      <x>[t:Run].command.execute()</x>
+    </task:Eval>
+    <test:Assertion>
+      <name>${name}</name>
+      <subjectX>
+        [t:Run].command.exception.cause.[*fn:Walk{`.cause`}].@last.message
+      </subjectX>
+      <testX>.startsWith("${message}")</testX>
+    </test:Assertion>
+  </sequence>
+
+</task:Sequence>

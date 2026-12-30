@@ -1,0 +1,41 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- Each application runs the tests that are in it, and ends -->
+  <name>spiralcraft.app.test.interfaces
+  </name>
+
+  <sequence>
+
+    <task:Eval>
+      <x>[*t:Gigs].run()</x>
+    </task:Eval>
+
+    <task:Eval>
+      <x>[*t:Structs].run()</x>
+    </task:Eval>
+
+    <task:Eval>
+      <x>[*t:Selectors].run()</x>
+    </task:Eval>
+
+    <task:Eval>
+      <x>[*t:Views].run()</x>
+    </task:Eval>
+
+    <task:Eval>
+      <x>[*t:Nested].run()</x>
+    </task:Eval>
+
+    <task:Eval>
+      <x>[*t:EachItem].run()</x>
+    </task:Eval>
+
+    <task:Eval>
+      <x>[*t:Refusals].run()</x>
+    </task:Eval>
+
+  </sequence>
+</test:TestGroup>

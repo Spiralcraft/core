@@ -182,6 +182,13 @@ public class ThreadLocalChannel<T>
   { return declarationInfo;
   }
   
+  /**
+   * Whether a value, null included, is in place for the current thread
+   */
+  public boolean isInPlace()
+  { return threadLocal.get()!=null;
+  }
+
   public boolean isInheritable()
   { return inheritable;
   }

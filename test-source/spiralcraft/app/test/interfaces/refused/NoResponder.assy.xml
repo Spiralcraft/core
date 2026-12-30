@@ -1,0 +1,21 @@
+<c:Interchange
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:c="class:/spiralcraft/app/components/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <!-- Nothing responds to a member -->
+  <id>shared</id>
+  <interfaces>
+    <app:Interface>
+      <alias>t:Gigs</alias>
+      <members>
+        <app:Member>
+          <name>season</name>
+          <type>[@java:String]</type>
+        </app:Member>
+      </members>
+    </app:Interface>
+  </interfaces>
+
+</c:Interchange>

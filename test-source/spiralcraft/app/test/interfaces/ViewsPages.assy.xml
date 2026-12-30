@@ -1,0 +1,99 @@
+<test:TestGroup
+  xmlns:task="class:/spiralcraft/task/"
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:fn="class:/spiralcraft/lang/functions/"
+  xmlns:java="class:/java/lang/"
+  xmlns:t="class:/spiralcraft/app/test/interfaces/"
+  >
+  <name>pages, each with a view of its own</name>
+
+  <sequence>
+
+    <task:Sequence>
+      <contextX>[#t:View]{ id:="tue" }</contextX>
+      <sequence>
+        <test:Assertion>
+          <name>the page's own view</name>
+          <subjectX>[t:Gigs].day.([t:View]:=[t:View])</subjectX>
+          <testX>.=="tue"</testX>
+        </test:Assertion>
+        <t:Fails
+          context.name="a page that does not give it"
+          context.x="[t:Gigs].day.()"
+          context.message="No one item is selected: [t:View].id is null"
+        />
+      </sequence>
+    </task:Sequence>
+
+    <task:Sequence>
+      <contextX>[#t:View]{ id:[@java:String] }</contextX>
+      <sequence>
+        <t:Fails
+          context.name="a page with nothing selected"
+          context.x="[t:Gigs].day.([t:View]:=[t:View])"
+          context.message="No one item is selected: [t:View].id is null"
+        />
+      </sequence>
+    </task:Sequence>
+
+    <t:Fails
+      context.name="an item that is not there"
+      context.x="[t:Gigs].day.([t:View]:={ id:=&quot;sun&quot; })"
+      context.message="Call path segment 'sun' not found among 2"
+    />
+
+    <t:Fails
+      context.name="and nothing is left of it"
+      context.x="[t:Gigs].day.()"
+      context.message="No one item is selected: [t:View].id is null"
+    />
+
+    <t:Fails
+      context.name="an item that fails"
+      context.x="[t:Gigs].day.([t:View]:={ id:=&quot;a&quot;.substring(9) })"
+      context.message=""
+    />
+
+    <t:Fails
+      context.name="and nothing is left of that one"
+      context.x="[t:Gigs].day.()"
+      context.message="No one item is selected: [t:View].id is null"
+    />
+
+    <task:Fork>
+      <multiplier>8</multiplier>
+      <scenarios>
+        <task:Sequence>
+          <contextX>[#t:View]{ id:="mon" }</contextX>
+          <sequence>
+            <test:Assertion>
+              <name>500 calls from a page of mon, each with its own argument</name>
+              <subjectX>
+                1.[*fn:Walk{`.&lt;500?.+1:null`}]
+                  #{ [t:Gigs].who.(name:=""+.,[t:View]:=[t:View])=="mon "+. }
+                  [.].@size()
+              </subjectX>
+              <testX>.==500</testX>
+            </test:Assertion>
+          </sequence>
+        </task:Sequence>
+        <task:Sequence>
+          <contextX>[#t:View]{ id:="tue" }</contextX>
+          <sequence>
+            <test:Assertion>
+              <name>500 calls from a page of tue, each with its own argument</name>
+              <subjectX>
+                1.[*fn:Walk{`.&lt;500?.+1:null`}]
+                  #{ [t:Gigs].who.(name:=""+.,[t:View]:=[t:View])=="tue "+. }
+                  [.].@size()
+              </subjectX>
+              <testX>.==500</testX>
+            </test:Assertion>
+          </sequence>
+        </task:Sequence>
+      </scenarios>
+    </task:Fork>
+
+  </sequence>
+
+</test:TestGroup>
